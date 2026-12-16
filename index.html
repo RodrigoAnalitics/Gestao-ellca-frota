@@ -168,7 +168,7 @@
       background: rgba(245, 158, 11, 0.35);
     }
 
-    /* Pulso neon suave para indicador Ao Vivo e sparklines */
+    /* Pulso neon suave para indicador Ao Vivo */
     @keyframes pulseGlow {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.65; transform: scale(1.18); }
@@ -187,10 +187,10 @@
 
       <!-- Identidade Visual ELLCA Locações e Serviços -->
       <div class="flex items-center gap-3.5">
-        <!-- Logo Oficial logo_ellca.png com fallback automático para emblema vetorial -->
+        <!-- Logo Oficial logo_elca.png com fallback automático para emblema vetorial -->
         <div id="brand-logo-container" class="h-10 min-w-[2.5rem] max-w-[140px] rounded-2xl bg-gradient-to-br from-[#0F294A] via-[#163B6B] to-[#1D4ED8] text-white flex items-center justify-center shadow-md shadow-blue-950/20 relative overflow-hidden px-1.5">
           <img
-            src="logo_ellca.png"
+            src="logo_elca.png"
             alt="ELLCA Locações"
             class="h-8 w-auto object-contain"
             onload="document.getElementById('brand-logo-container').classList.remove('bg-gradient-to-br','from-[#0F294A]','via-[#163B6B]','to-[#1D4ED8]','px-1.5'); this.nextElementSibling.classList.add('hidden');"
@@ -234,19 +234,19 @@
         </button>
       </nav>
 
-      <!-- Controles à Direita: Status Tempo Real + Conectar Planilha + Rótulos ON/OFF + Dark/Light Mode -->
+      <!-- Controles à Direita: Status Tempo Real + Atualizar + Rótulos ON/OFF + Dark/Light Mode -->
       <div class="flex items-center gap-2 order-2 lg:order-3">
         <!-- Badge Status de Sincronização em Tempo Real -->
-        <div id="sync-status-badge" onclick="openDataModal()" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-100/90 dark:bg-[#141e2e] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 cursor-pointer hover:border-[#1D4ED8]/50 transition" title="Clique para configurar sincronização com Google Sheets">
+        <div id="sync-status-badge" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-100/90 dark:bg-[#141e2e] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 transition" title="Sincronização automática a cada 1 minuto">
           <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="sync-status-text">Dados Demo</span>
+          <span id="sync-status-text">Conectando...</span>
           <span id="sync-last-time" class="text-[10px] text-slate-400 font-normal hidden md:inline"></span>
         </div>
 
-        <!-- Botão Conectar Planilha -->
-        <button onclick="openDataModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0F294A] dark:bg-[#1D4ED8] text-white hover:opacity-95 shadow-xs transition cursor-pointer">
+        <!-- Botão Atualizar Agora -->
+        <button onclick="manualRefreshSheet()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0F294A] dark:bg-[#1D4ED8] text-white hover:opacity-95 shadow-xs transition cursor-pointer" title="Atualizar dados da planilha agora">
           <i data-lucide="refresh-cw" id="sync-icon" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span class="hidden md:inline">Conectar Planilha</span>
+          <span class="hidden md:inline">Atualizar</span>
         </button>
 
         <!-- Toggle Opcional de Rótulos de Dados nos Gráficos -->
@@ -892,137 +892,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Conector Google Sheets em Tempo Real + Script + CSV -->
-  <div id="data-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#0f1622] rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] flex flex-col">
-      <div class="flex items-start justify-between mb-4">
-        <div>
-          <div class="flex items-center gap-2">
-            <h3 class="text-base font-bold text-[#0F294A] dark:text-white">Conexão em Tempo Real · Google Sheets</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">API JSON</span>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Planilha ID: <code class="text-[11px] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">1_BWswAx52A7_sGW8Wsd1OdBNxmxBH7h897UydQyVeyY</code></p>
-        </div>
-        <button onclick="closeModal('data-modal')" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer">✕</button>
-      </div>
-
-      <!-- Abas Internas do Modal -->
-      <div class="flex gap-1.5 bg-slate-100 dark:bg-[#141e2e] p-1 rounded-full mb-4 text-xs">
-        <button onclick="switchModalTab('live')" id="mtab-live" class="flex-1 py-1.5 px-3 rounded-full font-semibold bg-[#0F294A] text-white transition cursor-pointer">1. Conectar URL Ao Vivo</button>
-        <button onclick="switchModalTab('script')" id="mtab-script" class="flex-1 py-1.5 px-3 rounded-full font-medium text-slate-600 dark:text-slate-300 transition cursor-pointer">2. Copiar Código Apps Script</button>
-        <button onclick="switchModalTab('csv')" id="mtab-csv" class="flex-1 py-1.5 px-3 rounded-full font-medium text-slate-600 dark:text-slate-300 transition cursor-pointer">3. Importar CSV Manual</button>
-      </div>
-
-      <div class="overflow-y-auto sleek-scroll pr-1 space-y-4 text-xs flex-1">
-        <!-- Tab 1: URL do Apps Script + Auto-Refresh -->
-        <div id="mpanel-live" class="space-y-4">
-          <div class="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-slate-700 dark:text-slate-200">
-            <p class="leading-relaxed">
-              Cole abaixo a <strong>URL do App da Web</strong> gerada no Google Apps Script da sua planilha. O painel puxará automaticamente as abas <strong>Manutencao</strong>, <strong>Combustivel</strong> e <strong>Estrutura</strong> sem mexer no seu Looker Studio.
-            </p>
-          </div>
-
-          <div>
-            <label class="block font-semibold text-slate-700 dark:text-slate-200 mb-1.5">URL do Web App (Google Apps Script):</label>
-            <input
-              type="url"
-              id="apps-script-url-input"
-              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#141e2e] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:border-[#1D4ED8]"
-            />
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#141e2e] border border-slate-200/80 dark:border-slate-800">
-            <div>
-              <span class="font-semibold text-slate-800 dark:text-slate-200 block">Atualização Automática em Segundo Plano</span>
-              <span class="text-[11px] text-slate-400">Busca novos lançamentos da planilha automaticamente</span>
-            </div>
-            <select id="auto-refresh-select" class="px-3 py-1.5 rounded-full bg-white dark:bg-[#0f1622] border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 outline-none cursor-pointer">
-              <option value="0">Manual (Ao abrir)</option>
-              <option value="30000">A cada 30 segundos</option>
-              <option value="60000" selected>A cada 1 minuto</option>
-              <option value="300000">A cada 5 minutos</option>
-            </select>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-            <button onclick="disconnectLiveSheet()" class="px-3.5 py-2 rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 font-semibold cursor-pointer">
-              Voltar para Dados Demo
-            </button>
-            <div class="flex items-center gap-2">
-              <button onclick="saveAndSyncSheet()" class="px-5 py-2 rounded-full bg-[#0F294A] dark:bg-[#1D4ED8] text-white font-semibold hover:opacity-95 shadow-sm flex items-center gap-2 cursor-pointer">
-                <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i> Salvar &amp; Sincronizar Agora
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab 2: Código Apps Script Pronto para Copiar -->
-        <div id="mpanel-script" class="hidden space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-slate-600 dark:text-slate-300 font-medium">
-              Na sua planilha, acesse <strong>Extensões → Apps Script</strong>, cole o código e clique em <strong>Implantar → Nova implantação → App da Web</strong> (Acesso: <em>Qualquer pessoa</em>):
-            </span>
-            <button onclick="copyAppsScriptCode()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition cursor-pointer">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Código
-            </button>
-          </div>
-
-          <pre id="apps-script-code-box" class="p-3.5 rounded-2xl bg-slate-950 text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-64 sleek-scroll leading-relaxed select-all">const SHEET_ID = '1_BWswAx52A7_sGW8Wsd1OdBNxmxBH7h897UydQyVeyY';
-
-function doGet(e) {
-  const ss = SpreadsheetApp.openById(SHEET_ID);
-  const payload = {
-    updatedAt: new Date().toISOString(),
-    manutencao: parseSheet(ss, ['Manutencao', 'Manutenção']),
-    combustivel: parseSheet(ss, ['Combustivel', 'Combustível']),
-    estrutura: parseSheet(ss, ['Estrutura'])
-  };
-  return ContentService
-    .createTextOutput(JSON.stringify(payload))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function parseSheet(ss, names) {
-  let sheet = null;
-  for (let i = 0; i < names.length; i++) {
-    sheet = ss.getSheetByName(names[i]);
-    if (sheet) break;
-  }
-  if (!sheet) return [];
-  const rows = sheet.getDataRange().getValues();
-  if (rows.length < 2) return [];
-  const headers = rows[0].map(h => String(h).trim().toUpperCase());
-  return rows.slice(1).filter(r => r.join('').trim() !== '').map(row => {
-    const obj = {};
-    headers.forEach((h, idx) => {
-      let val = row[idx];
-      if (val instanceof Date) {
-        val = Utilities.formatDate(val, 'America/Belem', 'yyyy-MM-dd');
-      }
-      obj[h] = val;
-    });
-    return obj;
-  });
-}</pre>
-        </div>
-
-        <!-- Tab 3: Importar CSV Manual -->
-        <div id="mpanel-csv" class="hidden space-y-4">
-          <div class="p-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-[#141e2e]/70 text-center space-y-2">
-            <i data-lucide="file-spreadsheet" class="w-7 h-7 mx-auto text-[#1D4ED8] dark:text-amber-400"></i>
-            <p class="font-semibold text-slate-800 dark:text-slate-200">Selecione um arquivo CSV exportado da planilha</p>
-            <p class="text-[11px] text-slate-400">Compatível com as abas Manutenção, Combustível ou Estrutura</p>
-            <label class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0F294A] dark:bg-[#1D4ED8] text-white font-semibold cursor-pointer hover:opacity-95 transition mt-1">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Escolher Arquivo CSV
-              <input type="file" accept=".csv" onchange="handleCSVUpload(event)" class="hidden" />
-            </label>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast de Notificação -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-[#0F294A] dark:bg-slate-800 text-white text-xs font-medium px-4 py-3 rounded-full shadow-xl border border-amber-500/30 flex items-center gap-2">
     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -1034,7 +903,7 @@ function parseSheet(ss, names) {
     <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
       <div class="flex items-center gap-2">
         <div class="h-5 w-5 rounded-md bg-gradient-to-br from-[#0F294A] to-[#1D4ED8] flex items-center justify-center overflow-hidden shrink-0">
-          <img src="logo_ellca.png" alt="ELLCA" class="h-4 w-4 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+          <img src="logo_elca.png" alt="ELLCA" class="h-4 w-4 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
           <svg class="w-3.5 h-3.5 hidden" viewBox="0 0 28 28" fill="none"><path d="M5 7H22L19.5 11.5H9.5V13.2H18L16.2 17H9.5V18.8H21L19 23H5V7Z" fill="white"/><path d="M20.5 5L16.5 13.5H20L18 22L24.5 12H20.8L22.5 5H20.5Z" fill="#F59E0B"/></svg>
         </div>
         <span class="text-[10px] font-extrabold tracking-wider uppercase text-[#0F294A] dark:text-amber-400">ELLCA · Analytics</span>
@@ -1055,7 +924,7 @@ function parseSheet(ss, names) {
       <div class="flex items-start justify-between gap-3 mb-4">
         <div class="flex items-center gap-3">
           <div class="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#0F294A] to-[#1D4ED8] flex items-center justify-center overflow-hidden shrink-0">
-            <img src="logo_ellca.png" alt="ELLCA" class="h-7 w-7 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+            <img src="logo_elca.png" alt="ELLCA" class="h-7 w-7 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
             <svg class="w-5 h-5 hidden" viewBox="0 0 28 28" fill="none"><path d="M5 7H22L19.5 11.5H9.5V13.2H18L16.2 17H9.5V18.8H21L19 23H5V7Z" fill="white"/><path d="M20.5 5L16.5 13.5H20L18 22L24.5 12H20.8L22.5 5H20.5Z" fill="#F59E0B"/></svg>
           </div>
           <div>
@@ -1087,15 +956,18 @@ function parseSheet(ss, names) {
 
   <script>
     // =========================================================================
-    // CONTROLE DE VELOCIDADE DO PULSO NEON NOS MINIGRÁFICOS (Em Segundos)
-    // Aumente este número para deixar a bolinha mais lenta (ex: 8.5 ou 11.0)
+    // CONTROLE DE VELOCIDADE DO PULSO NEON NOS MINIGRÁFICOS E GRÁFICOS DE LINHA
     // =========================================================================
-    const SPARKLINE_PULSE_SECONDS = 8.5;
+    const SPARKLINE_PULSE_SECONDS = 14.0;
+    const LINE_CHART_PULSE_SECONDS = 18.0;
+
+    // URL oficial da API do Google Apps Script
+    const SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbzfNPv5j2ti09Oo4FEVSc3dBYGulN-7aQPTLrS_PKG1LhSV2_Mk-oXso5Ig_Ia5oaJC/exec';
 
     // =========================================================================
-    // 1. DADOS MODELADOS DA PLANILHA REAL "GESTÃO ELLCA - FROTA" (2023–2026)
+    // 1. DADOS INICIAIS DE ESTRUTURA ENQUANTO A PLANILHA SINCRONIZA
     // =========================================================================
-    const DEMO_MANUTENCAO = [
+    const INITIAL_MANUTENCAO = [
       { id: 1, unidade: 'ELLCA 1', data: '2026-06-14', placa: 'RJY7H40', modelo: 'VW 11.180', tipoVeiculo: 'SKY', descricao: 'SUBSTITUIÇÃO MANGUEIRAS HIDRÁULICAS DO CESTO AÉREO', tipo: 'HIDRÁULICA', manutencao: 'CORRETIVA', quemFez: 'TERCEIRO', fornecedor: 'WALMEC HIDRÁULICA', qtd: 2, insumos: 1480.00, maoDeObra: 650.00, total: 2130.00 },
       { id: 2, unidade: 'ELLCA 1', data: '2026-06-10', placa: 'RJK1D95', modelo: 'VW 14.190', tipoVeiculo: 'GUINDAUTO', descricao: 'REVISÃO PREVENTIVA 20.000 KM E TROCA DE FILTROS', tipo: 'TRANSMISSÃO', manutencao: 'PREVENTIVA', quemFez: 'TERCEIRO', fornecedor: 'POSFAMA', qtd: 1, insumos: 1920.00, maoDeObra: 780.00, total: 2700.00 },
       { id: 3, unidade: 'ELLCA 1', data: '2026-05-28', placa: 'RKI8D47', modelo: 'VW 9.170', tipoVeiculo: 'MID', descricao: 'REPARO NO CHICOTE ELÉTRICO E ALTERNADOR', tipo: 'ELÉTRICA', manutencao: 'CORRETIVA', quemFez: 'TERCEIRO', fornecedor: 'OFICINA GELSON', qtd: 1, insumos: 890.00, maoDeObra: 420.00, total: 1310.00 },
@@ -1147,7 +1019,7 @@ function parseSheet(ss, names) {
       { equipe: 'ELLCA 14', unidade: 'ELLCA 2', tipoVeiculo: 'LEVE', modelo: 'VW KOMBI', placa: 'QDA2B19', alugado: 'NÃO', ano: 2017, cabineAux: 'NÃO', fabricante: '—', modeloEquip: 'TRANSPORTE EQUIPE', tipoEquip: 'APOIO LEVE', operando: 'SIM', base: 'BELÉM', tacografo: 'N/A', ensaioEletrico: 'N/A', ensaioAcustico: 'N/A', obs: 'SUSTENTAÇÃO' }
     ];
 
-    let manutencaoData = [...DEMO_MANUTENCAO];
+    let manutencaoData = [...INITIAL_MANUTENCAO];
     let combustivelData = [...DEMO_COMBUSTIVEL];
     let estruturaData = [...DEMO_ESTRUTURA];
     let autoRefreshTimer = null;
@@ -1181,7 +1053,7 @@ function parseSheet(ss, names) {
       afterDatasetsDraw(chart) {
         if (!showDataLabels) return;
         const chartId = chart.canvas.id;
-        if (chartId.startsWith('spark-')) return; // não desenha nos sparklines minúsculos
+        if (chartId.startsWith('spark-')) return;
 
         const { ctx } = chart;
         const isDark = document.documentElement.classList.contains('dark');
@@ -1239,7 +1111,70 @@ function parseSheet(ss, names) {
       }
     };
 
-    Chart.register(customDataLabelsPlugin);
+    // Plugin que desenha a bolinha neon deslizando bem devagar ao longo dos gráficos de linha
+    const neonLineTracerPlugin = {
+      id: 'neonLineTracer',
+      afterDatasetsDraw(chart) {
+        if (chart.config.type !== 'line') return;
+        const { ctx } = chart;
+        const now = performance.now() / 1000;
+        const cycle = (now % LINE_CHART_PULSE_SECONDS) / LINE_CHART_PULSE_SECONDS;
+        // Movimento suave ida e volta (0 -> 1 -> 0) com ease-in-out
+        const rawT = cycle <= 0.5 ? cycle * 2 : (1 - cycle) * 2;
+        const progress = rawT * rawT * (3 - 2 * rawT);
+
+        chart.data.datasets.forEach((dataset, dsIdx) => {
+          const meta = chart.getDatasetMeta(dsIdx);
+          if (meta.hidden || !meta.data || meta.data.length < 2) return;
+
+          const points = meta.data.map(pt => ({ x: pt.x, y: pt.y }));
+          const totalSegs = points.length - 1;
+          const scaled = progress * totalSegs;
+          const segIdx = Math.min(Math.floor(scaled), totalSegs - 1);
+          const localT = scaled - segIdx;
+
+          const p1 = points[segIdx];
+          const p2 = points[segIdx + 1];
+          const x = p1.x + (p2.x - p1.x) * localT;
+          const y = p1.y + (p2.y - p1.y) * localT;
+          const color = dataset.borderColor || '#1D4ED8';
+
+          ctx.save();
+          // Halo externo luminoso
+          ctx.beginPath();
+          ctx.arc(x, y, 8, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.24;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 12;
+          ctx.fill();
+
+          // Núcleo brilhante
+          ctx.beginPath();
+          ctx.arc(x, y, 3.6, 0, Math.PI * 2);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = color;
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+    };
+
+    Chart.register(customDataLabelsPlugin, neonLineTracerPlugin);
+
+    // Loop contínuo leve para animar o brilho neon nos gráficos de linha ativos
+    function animateLineTracers() {
+      Object.values(charts).forEach(c => {
+        if (c && c.config && c.config.type === 'line' && c.canvas && c.canvas.offsetParent !== null) {
+          c.draw();
+        }
+      });
+      requestAnimationFrame(animateLineTracers);
+    }
+    requestAnimationFrame(animateLineTracers);
 
     const bladeMeta = {
       manutencao: {
@@ -1384,7 +1319,6 @@ function parseSheet(ss, names) {
         return [Number(x.toFixed(1)), Number(y.toFixed(1))];
       });
 
-      // Curva suave Catmull-Rom -> Cubic Bezier
       let pathD = `M ${coords[0][0]} ${coords[0][1]}`;
       for (let i = 0; i < coords.length - 1; i++) {
         const p0 = coords[i === 0 ? i : i - 1];
@@ -1419,13 +1353,9 @@ function parseSheet(ss, names) {
             </filter>
           </defs>
 
-          <!-- Área translúcida -->
           <path d="${areaD}" fill="url(#${uid}-grad)" />
-
-          <!-- Linha base -->
           <path d="${pathD}" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-opacity="0.72" />
 
-          <!-- Halo neon externo que vai e volta pela curva -->
           <circle r="5.2" fill="${color}" opacity="0.32" filter="url(#${uid}-glow)">
             <animateMotion
               dur="${durationSec}s"
@@ -1438,7 +1368,6 @@ function parseSheet(ss, names) {
             />
           </circle>
 
-          <!-- Núcleo brilhante neon estilo eletrocardiograma -->
           <circle r="2.7" fill="#ffffff" stroke="${color}" stroke-width="1.8" filter="url(#${uid}-glow)">
             <animateMotion
               dur="${durationSec}s"
@@ -2534,44 +2463,6 @@ function parseSheet(ss, names) {
       modal.classList.add('flex');
     }
 
-    function openDataModal() {
-      const savedUrl = localStorage.getItem('ellca-sheets-url') || '';
-      const savedInterval = localStorage.getItem('ellca-sheets-interval') || '60000';
-      document.getElementById('apps-script-url-input').value = savedUrl;
-      document.getElementById('auto-refresh-select').value = savedInterval;
-      switchModalTab('live');
-      const modal = document.getElementById('data-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function switchModalTab(tab) {
-      ['live', 'script', 'csv'].forEach(t => {
-        const btn = document.getElementById(`mtab-${t}`);
-        const panel = document.getElementById(`mpanel-${t}`);
-        if (t === tab) {
-          btn.classList.add('bg-[#0F294A]', 'text-white', 'font-semibold');
-          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'font-medium');
-          panel.classList.remove('hidden');
-        } else {
-          btn.classList.remove('bg-[#0F294A]', 'text-white', 'font-semibold');
-          btn.classList.add('text-slate-600', 'dark:text-slate-300', 'font-medium');
-          panel.classList.add('hidden');
-        }
-      });
-    }
-
-    function copyAppsScriptCode() {
-      const codeText = document.getElementById('apps-script-code-box').textContent;
-      const temp = document.createElement('textarea');
-      temp.value = codeText;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showToast('Código Google Apps Script copiado!');
-    }
-
     function parseNumberBR(val) {
       if (typeof val === 'number') return val;
       if (!val) return 0;
@@ -2604,12 +2495,17 @@ function parseSheet(ss, names) {
       } else if (mode === 'syncing') {
         dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-ping';
         text.textContent = 'Sincronizando...';
+        text.className = 'text-blue-600 dark:text-blue-400 font-semibold';
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        text.textContent = 'Dados Demo';
-        text.className = '';
+        text.textContent = 'Reconectando...';
+        text.className = 'text-amber-600 dark:text-amber-400 font-semibold';
         timeEl.textContent = '';
       }
+    }
+
+    function manualRefreshSheet() {
+      fetchLiveGoogleSheet(SHEETS_API_URL, false);
     }
 
     async function fetchLiveGoogleSheet(url, silent = false) {
@@ -2629,35 +2525,35 @@ function parseSheet(ss, names) {
             unidade: String(r['UNIDADE'] || r['EMPRESA'] || 'ELLCA 1').toUpperCase(),
             data: normalizeDateISO(r['DATA DO SERVIÇO'] || r['DATA']),
             placa: String(r['PLACA'] || '—').toUpperCase(),
-            modelo: String(r['MODELO'] || '—').toUpperCase(),
+            modelo: String(r['MODELO DO VEÍCULO'] || r['MODELO'] || '—').toUpperCase(),
             tipoVeiculo: String(r['TIPO DE VEÍCULO'] || r['TIPO VEICULO'] || '—').toUpperCase(),
-            descricao: String(r['DESCRIÇÃO'] || r['DESCRICAO'] || '—'),
+            descricao: String(r['DESCRIÇÃO DO SERVIÇO/PEÇA'] || r['DESCRIÇÃO'] || r['DESCRICAO'] || '—'),
             tipo: String(r['TIPO'] || 'GERAL').toUpperCase(),
             manutencao: String(r['MANUTENÇÃO'] || r['MANUTENCAO'] || 'CORRETIVA').toUpperCase(),
-            quemFez: String(r['QUEM FEZ'] || 'TERCEIRO').toUpperCase(),
+            quemFez: String(r['QUEM FEZ O SERVIÇO'] || r['QUEM FEZ'] || 'TERCEIRO').toUpperCase(),
             fornecedor: String(r['FORNECEDOR'] || '—').toUpperCase(),
-            qtd: Number(r['QTD']) || 1,
+            qtd: Number(r['QTD.'] || r['QTD']) || 1,
             insumos: parseNumberBR(r['INSUMOS (R$)'] || r['INSUMOS']),
             maoDeObra: parseNumberBR(r['MÃO DE OBRA (R$)'] || r['MAO DE OBRA']),
-            total: parseNumberBR(r['TOTAL (R$)'] || r['TOTAL'])
+            total: parseNumberBR(r['SERVIÇO (R$)'] || r['TOTAL (R$)'] || r['TOTAL'])
           }));
         }
 
         if (Array.isArray(data.combustivel) && data.combustivel.length > 0) {
           combustivelData = data.combustivel.map((r, i) => ({
             id: i + 1,
-            unidade: String(r['UNIDADE'] || r['EMPRESA'] || 'ELLCA 1').toUpperCase(),
+            unidade: String(r['NOME REDUZIDO'] || r['UNIDADE'] || r['EMPRESA'] || 'ELLCA 1').includes('2') ? 'ELLCA 2' : 'ELLCA 1',
             data: normalizeDateISO(r['DATA TRANSACAO'] || r['DATA']),
             placa: String(r['PLACA'] || '—').toUpperCase(),
             modelo: String(r['MODELO VEICULO'] || r['MODELO'] || '—').toUpperCase(),
-            motorista: String(r['MOTORISTA'] || '—').toUpperCase(),
-            combustivel: String(r['COMBUSTIVEL'] || 'DIESEL S-10 COMUM').toUpperCase(),
+            motorista: String(r['NOME MOTORISTA'] || r['MOTORISTA'] || '—').toUpperCase(),
+            combustivel: String(r['TIPO COMBUSTIVEL'] || r['COMBUSTIVEL'] || 'DIESEL S-10 COMUM').toUpperCase(),
             litros: parseNumberBR(r['LITROS']),
             vlLitro: parseNumberBR(r['VL/LITRO']),
             kmRodados: parseNumberBR(r['KM RODADOS']),
-            kml: parseNumberBR(r['KM/L']),
+            kml: parseNumberBR(r['KM/LITRO'] || r['KM/L']),
             valor: parseNumberBR(r['VALOR EMISSAO'] || r['VALOR']),
-            posto: String(r['NOME REDUZIDO'] || r['POSTO'] || '—').toUpperCase(),
+            posto: String(r['NOME ESTABELECIMENTO'] || r['POSTO'] || '—').toUpperCase(),
             bairro: String(r['BAIRRO'] || 'BELÉM').toUpperCase()
           }));
         }
@@ -2667,31 +2563,31 @@ function parseSheet(ss, names) {
             equipe: String(r['EQUIPE'] || '—').toUpperCase(),
             unidade: String(r['UNIDADE'] || r['EMPRESA'] || 'ELLCA 1').toUpperCase(),
             tipoVeiculo: String(r['TIPO DE VEÍCULO'] || '—').toUpperCase(),
-            modelo: String(r['MODELO'] || '—').toUpperCase(),
+            modelo: String(r['MODELO DO VEÍCULO'] || r['MODELO'] || '—').toUpperCase(),
             placa: String(r['PLACA'] || '—').toUpperCase(),
             alugado: String(r['ALUGADO'] || 'NÃO').toUpperCase(),
-            ano: Number(r['ANO']) || 2022,
-            cabineAux: String(r['CABINE AUXILIAR'] || 'NÃO').toUpperCase(),
-            fabricante: String(r['FABRICANTE'] || '—').toUpperCase(),
-            modeloEquip: String(r['MODELO DO EQUIPAMENTO'] || '—'),
-            tipoEquip: String(r['TIPO EQUIPAMENTO'] || '—').toUpperCase(),
-            operando: String(r['OPERANDO'] || 'SIM').toUpperCase(),
-            base: String(r['BASE'] || 'BELÉM').toUpperCase(),
-            tacografo: normalizeDateISO(r['TACÓGRAFO']) || 'N/A',
-            ensaioEletrico: normalizeDateISO(r['ENSAIO ELETRICO']) || 'N/A',
-            ensaioAcustico: normalizeDateISO(r['ENSAIO ACUSTICO']) || 'N/A',
-            obs: String(r['OBSERVAÇÕES'] || r['OBSERVACOES'] || 'OPERAÇÃO').toUpperCase()
+            ano: Number(String(r['ANO'] || '2022').slice(0, 4)) || 2022,
+            cabineAux: String(r['CABINE AUX.'] || r['CABINE AUXILIAR'] || 'NÃO').toUpperCase(),
+            fabricante: String(r['FABRICANTE EQUIPAMENTOS'] || r['FABRICANTE'] || '—').toUpperCase(),
+            modeloEquip: String(r['MODELO'] || r['MODELO DO EQUIPAMENTO'] || '—'),
+            tipoEquip: String(r['TIPO DE EQUIPAMENTO'] || r['TIPO EQUIPAMENTO'] || '—').toUpperCase(),
+            operando: String(r['OPERANDO EM CAMPO E/OU NOVO'] || r['OPERANDO'] || 'SIM').toUpperCase(),
+            base: String(r['BASE DE ATUAÇÃO'] || r['BASE'] || 'BELÉM').toUpperCase(),
+            tacografo: normalizeDateISO(r['TACÓGRAFO VENCIMENTO'] || r['TACÓGRAFO']) || 'N/A',
+            ensaioEletrico: normalizeDateISO(r['VENCIMENTO'] || r['ENSAIO ELETRICO']) || 'N/A',
+            ensaioAcustico: normalizeDateISO(r['VENCIMENTO II'] || r['ENSAIO ACUSTICO']) || 'N/A',
+            obs: String(r['OBSERVAÇÃO'] || r['OBSERVAÇÕES'] || r['OBSERVACOES'] || 'OPERAÇÃO').toUpperCase()
           }));
         }
 
         const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         updateSyncStatusUI('live', nowStr);
         applyGlobalFilters();
-        if (!silent) showToast('Planilha Google sincronizada em tempo real!');
+        if (!silent) showToast('Dados atualizados com sucesso!');
       } catch (err) {
         console.error(err);
-        updateSyncStatusUI('demo');
-        if (!silent) showToast('Erro ao ler URL do Apps Script. Verifique a implantação.');
+        updateSyncStatusUI('offline');
+        if (!silent) showToast('Não foi possível sincronizar agora. Tentando novamente em breve.');
       } finally {
         icon.classList.remove('animate-spin');
       }
@@ -2705,48 +2601,10 @@ function parseSheet(ss, names) {
       }
     }
 
-    function saveAndSyncSheet() {
-      const url = document.getElementById('apps-script-url-input').value.trim();
-      const interval = document.getElementById('auto-refresh-select').value;
-      if (!url) {
-        showToast('Cole a URL do Web App do Google Apps Script');
-        return;
-      }
-      localStorage.setItem('ellca-sheets-url', url);
-      localStorage.setItem('ellca-sheets-interval', interval);
-      closeModal('data-modal');
-      fetchLiveGoogleSheet(url, false);
-      setupAutoRefresh(url, interval);
-    }
-
-    function disconnectLiveSheet() {
-      localStorage.removeItem('ellca-sheets-url');
-      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
-      manutencaoData = [...DEMO_MANUTENCAO];
-      combustivelData = [...DEMO_COMBUSTIVEL];
-      estruturaData = [...DEMO_ESTRUTURA];
-      updateSyncStatusUI('demo');
-      applyGlobalFilters();
-      closeModal('data-modal');
-      showToast('Modo demonstração restaurado');
-    }
-
     function closeModal(id) {
       const modal = document.getElementById(id);
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-    }
-
-    function handleCSVUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
-        showToast(`CSV "${file.name}" lido (${lines.length - 1} registros)`);
-        closeModal('data-modal');
-      };
-      reader.readAsText(file, 'UTF-8');
     }
 
     function exportCurrentCSV(blade) {
@@ -2790,13 +2648,9 @@ function parseSheet(ss, names) {
       lucide.createIcons();
       switchBlade('manutencao');
 
-      // Reconecta automaticamente ao Google Sheets se já houver URL salva
-      const savedUrl = localStorage.getItem('ellca-sheets-url');
-      const savedInterval = localStorage.getItem('ellca-sheets-interval') || '60000';
-      if (savedUrl) {
-        fetchLiveGoogleSheet(savedUrl, true);
-        setupAutoRefresh(savedUrl, savedInterval);
-      }
+      // Sincroniza automaticamente com a planilha oficial e atualiza a cada 1 minuto
+      fetchLiveGoogleSheet(SHEETS_API_URL, true);
+      setupAutoRefresh(SHEETS_API_URL, 60000);
 
       window.addEventListener('resize', updatePillSlider);
     });
