@@ -187,10 +187,10 @@
 
       <!-- Identidade Visual ELLCA Locações e Serviços -->
       <div class="flex items-center gap-3.5">
-        <!-- Logo Oficial logo_ellca.png com fallback automático para emblema vetorial -->
+        <!-- Logo Oficial logo_elca.png com fallback automático para emblema vetorial -->
         <div id="brand-logo-container" class="h-10 min-w-[2.5rem] max-w-[140px] rounded-2xl bg-gradient-to-br from-[#0F294A] via-[#163B6B] to-[#1D4ED8] text-white flex items-center justify-center shadow-md shadow-blue-950/20 relative overflow-hidden px-1.5">
           <img
-            src="logo_ellca.png"
+            src="logo_elca.png"
             alt="ELLCA Locações"
             class="h-8 w-auto object-contain"
             onload="document.getElementById('brand-logo-container').classList.remove('bg-gradient-to-br','from-[#0F294A]','via-[#163B6B]','to-[#1D4ED8]','px-1.5'); this.nextElementSibling.classList.add('hidden');"
@@ -204,14 +204,9 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-extrabold text-base tracking-tight text-[#0F294A] dark:text-white">ELLCA</span>
-            <!-- Seletor de Unidade / Razão Social -->
-            <div class="relative inline-flex items-center">
-              <select id="company-unit" onchange="applyGlobalFilters()" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/12 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400 border border-amber-500/25 outline-none cursor-pointer">
-                <option value="ALL">Consolidado Grupo Ellca</option>
-                <option value="ELLCA 1">Ellca Locações</option>
-                <option value="ELLCA 2">Ellca 2 Locações e Serviços</option>
-              </select>
-            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/12 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400 border border-amber-500/25">
+              Locações e Serviços
+            </span>
           </div>
           <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Gestão Executiva de Frota &amp; Operações · Pará</span>
         </div>
@@ -478,8 +473,21 @@
 
         <div class="lg:col-span-4 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
           <div>
-            <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Gasto por Especialidade</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Distribuição financeira por sistema técnico</p>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h2 id="m-spec-title" class="text-sm font-bold text-[#0F294A] dark:text-white">Gasto por Especialidade</h2>
+                <p id="m-spec-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Distribuição financeira por sistema técnico</p>
+              </div>
+              <!-- Seletor Valor (R$) vs Quantidade de Serviços -->
+              <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-[#141e2e] border border-slate-200/80 dark:border-slate-700/80 shrink-0">
+                <button id="btn-spec-val" onclick="setSpecialtyMetric('valor')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer">
+                  Valor (R$)
+                </button>
+                <button id="btn-spec-qtd" onclick="setSpecialtyMetric('qtd')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">
+                  Qtd. Serv.
+                </button>
+              </div>
+            </div>
           </div>
           <div class="h-72 w-full relative">
             <canvas id="chart-m-specialty"></canvas>
@@ -712,6 +720,37 @@
          LÂMINA 3: ESTRUTURA (Frota Ativa, Equipamentos e Conformidade)
          ===================================================================== -->
     <section id="view-estrutura" class="blade-view hidden space-y-5">
+      <!-- Painel Executivo Destrinchado da Frota (Total Ativo, Tipos de Veículo e Status) -->
+      <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0F294A] to-[#1D4ED8] text-white flex items-center justify-center shadow-md shrink-0">
+              <i data-lucide="layers" class="w-6 h-6 text-amber-400"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 block">Resumo Geral da Frota Ellca</span>
+              <div class="flex items-baseline gap-2.5 flex-wrap">
+                <span id="e-summary-total-big" class="text-2xl sm:text-3xl font-extrabold tabular-nums text-[#0F294A] dark:text-white">0 veículos ativos</span>
+                <span id="e-summary-running-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-400">0 rodando em campo</span>
+              </div>
+            </div>
+          </div>
+          <div id="e-summary-status-pills" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- Destrinchamento por Tipo de Veículo e por Status Operacional -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2.5">Destrinchamento por Tipo de Veículo</span>
+            <div id="e-breakdown-types" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+          <div class="lg:col-span-5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2.5">Destrinchamento por Status &amp; Vínculo</span>
+            <div id="e-breakdown-status" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- 4 KPI Cards com Pulso Neon -->
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
@@ -903,7 +942,7 @@
     <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
       <div class="flex items-center gap-2">
         <div class="h-5 w-5 rounded-md bg-gradient-to-br from-[#0F294A] to-[#1D4ED8] flex items-center justify-center overflow-hidden shrink-0">
-          <img src="logo_ellca.png" alt="ELLCA" class="h-4 w-4 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+          <img src="logo_elca.png" alt="ELLCA" class="h-4 w-4 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
           <svg class="w-3.5 h-3.5 hidden" viewBox="0 0 28 28" fill="none"><path d="M5 7H22L19.5 11.5H9.5V13.2H18L16.2 17H9.5V18.8H21L19 23H5V7Z" fill="white"/><path d="M20.5 5L16.5 13.5H20L18 22L24.5 12H20.8L22.5 5H20.5Z" fill="#F59E0B"/></svg>
         </div>
         <span class="text-[10px] font-extrabold tracking-wider uppercase text-[#0F294A] dark:text-amber-400">ELLCA · Analytics</span>
@@ -924,7 +963,7 @@
       <div class="flex items-start justify-between gap-3 mb-4">
         <div class="flex items-center gap-3">
           <div class="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#0F294A] to-[#1D4ED8] flex items-center justify-center overflow-hidden shrink-0">
-            <img src="logo_ellca.png" alt="ELLCA" class="h-7 w-7 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+            <img src="logo_elca.png" alt="ELLCA" class="h-7 w-7 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
             <svg class="w-5 h-5 hidden" viewBox="0 0 28 28" fill="none"><path d="M5 7H22L19.5 11.5H9.5V13.2H18L16.2 17H9.5V18.8H21L19 23H5V7Z" fill="white"/><path d="M20.5 5L16.5 13.5H20L18 22L24.5 12H20.8L22.5 5H20.5Z" fill="#F59E0B"/></svg>
           </div>
           <div>
@@ -1025,8 +1064,34 @@
     let autoRefreshTimer = null;
     let activeBlade = 'manutencao';
     let showDataLabels = true;
+    let specialtyMetric = 'valor'; // 'valor' ou 'qtd'
     const charts = {};
     const REFERENCE_DATE = new Date('2026-12-16T00:00:00');
+
+    // Pré-carrega a logo da ELLCA para marca d'água nos gráficos de linha
+    const watermarkImg = new Image();
+    watermarkImg.src = 'logo_elca.png';
+
+    function setSpecialtyMetric(metric) {
+      specialtyMetric = metric;
+      const btnVal = document.getElementById('btn-spec-val');
+      const btnQtd = document.getElementById('btn-spec-qtd');
+      const titleEl = document.getElementById('m-spec-title');
+      const subEl = document.getElementById('m-spec-subtitle');
+
+      if (metric === 'valor') {
+        btnVal.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer';
+        btnQtd.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer';
+        titleEl.textContent = 'Gasto por Especialidade';
+        subEl.textContent = 'Distribuição financeira por sistema técnico';
+      } else {
+        btnQtd.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer';
+        btnVal.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer';
+        titleEl.textContent = 'Serviços por Especialidade';
+        subEl.textContent = 'Quantidade de serviços por sistema técnico';
+      }
+      renderManutencao();
+    }
 
     function updatePillSlider() {
       const nav = document.getElementById('blade-nav');
@@ -1082,16 +1147,28 @@
               return;
             }
 
-            if (rawVal >= 1000) {
-              labelText = 'R$' + (rawVal / 1000).toFixed(1) + 'k';
-            } else if (Number.isInteger(rawVal)) {
-              labelText = String(rawVal);
+            const isHorizontalBar = chart.options.indexAxis === 'y';
+
+            if (isHorizontalBar) {
+              // Valores por extenso sem abreviação nos gráficos horizontais
+              if (chartId === 'chart-m-specialty' && specialtyMetric === 'qtd') {
+                labelText = `${rawVal} serv.`;
+              } else if (chartId === 'chart-e-operations') {
+                labelText = `${rawVal} eq.`;
+              } else {
+                labelText = formatBRL(rawVal);
+              }
             } else {
-              labelText = rawVal.toFixed(0);
+              if (rawVal >= 1000) {
+                labelText = 'R$ ' + rawVal.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+              } else if (Number.isInteger(rawVal)) {
+                labelText = String(rawVal);
+              } else {
+                labelText = rawVal.toFixed(0);
+              }
             }
 
             const pos = element.tooltipPosition();
-            const isHorizontalBar = chart.options.indexAxis === 'y';
 
             if (isHorizontalBar) {
               ctx.textAlign = 'left';
@@ -1107,6 +1184,38 @@
           });
         });
 
+        ctx.restore();
+      }
+    };
+
+    // Plugin de Marca d'Água Centralizada da ELLCA no fundo dos gráficos de linha
+    const watermarkPlugin = {
+      id: 'ellcaWatermark',
+      beforeDatasetsDraw(chart) {
+        if (chart.config.type !== 'line') return;
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+
+        const centerX = (chartArea.left + chartArea.right) / 2;
+        const centerY = (chartArea.top + chartArea.bottom) / 2;
+        const isDark = document.documentElement.classList.contains('dark');
+
+        ctx.save();
+        ctx.globalAlpha = isDark ? 0.055 : 0.065;
+
+        if (watermarkImg.complete && watermarkImg.naturalWidth > 0) {
+          const maxH = (chartArea.bottom - chartArea.top) * 0.52;
+          const ratio = watermarkImg.naturalWidth / watermarkImg.naturalHeight;
+          const drawH = maxH;
+          const drawW = drawH * ratio;
+          ctx.drawImage(watermarkImg, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
+        } else {
+          ctx.font = '800 44px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = isDark ? '#ffffff' : '#0F294A';
+          ctx.fillText('ELLCA', centerX, centerY);
+        }
         ctx.restore();
       }
     };
@@ -1163,7 +1272,7 @@
       }
     };
 
-    Chart.register(customDataLabelsPlugin, neonLineTracerPlugin);
+    Chart.register(watermarkPlugin, customDataLabelsPlugin, neonLineTracerPlugin);
 
     // Loop contínuo leve para animar o brilho neon nos gráficos de linha ativos
     function animateLineTracers() {
@@ -1227,7 +1336,6 @@
       else clearBtn.classList.add('hidden');
 
       return {
-        unit: document.getElementById('company-unit').value,
         year: document.getElementById('filter-year').value,
         month: document.getElementById('filter-month').value,
         dateStart,
@@ -1271,7 +1379,6 @@
     }
 
     function resetFilters() {
-      document.getElementById('company-unit').value = 'ALL';
       document.getElementById('filter-year').value = 'ALL';
       document.getElementById('filter-month').value = 'ALL';
       document.getElementById('filter-date-start').value = '';
@@ -1479,11 +1586,10 @@
     // =========================================================================
     function renderManutencao() {
       const state = getFilterState();
-      const { unit, category, search } = state;
+      const { category, search } = state;
       const theme = getChartTheme();
 
       const filtered = manutencaoData.filter(item => {
-        const matchUnit = unit === 'ALL' || item.unidade === unit;
         const matchTime = matchesTemporalFilter(item.data, state);
         const matchCat = category === 'ALL' || item.manutencao === category || item.tipo === category;
         const matchSearch = !search ||
@@ -1491,7 +1597,7 @@
           item.modelo.toLowerCase().includes(search) ||
           item.fornecedor.toLowerCase().includes(search) ||
           item.descricao.toLowerCase().includes(search);
-        return matchUnit && matchTime && matchCat && matchSearch;
+        return matchTime && matchCat && matchSearch;
       });
 
       const totalValor = filtered.reduce((s, x) => s + x.total, 0);
@@ -1640,8 +1746,12 @@
       });
 
       const specMap = {};
-      filtered.forEach(x => { specMap[x.tipo] = (specMap[x.tipo] || 0) + x.total; });
-      const specSorted = Object.entries(specMap).sort((a, b) => b[1] - a[1]);
+      filtered.forEach(x => {
+        if (!specMap[x.tipo]) specMap[x.tipo] = { valor: 0, qtd: 0 };
+        specMap[x.tipo].valor += x.total;
+        specMap[x.tipo].qtd += x.qtd;
+      });
+      const specSorted = Object.entries(specMap).sort((a, b) => b[1][specialtyMetric] - a[1][specialtyMetric]);
 
       if (charts['chart-m-specialty']) charts['chart-m-specialty'].destroy();
       charts['chart-m-specialty'] = new Chart(document.getElementById('chart-m-specialty'), {
@@ -1649,8 +1759,8 @@
         data: {
           labels: specSorted.map(s => s[0]),
           datasets: [{
-            label: 'Investimento',
-            data: specSorted.map(s => s[1]),
+            label: specialtyMetric === 'valor' ? 'Investimento (R$)' : 'Quantidade de Serviços',
+            data: specSorted.map(s => s[1][specialtyMetric]),
             backgroundColor: ['#0F294A', '#1D4ED8', '#F59E0B', '#0284c7', '#ea580c', '#64748b', '#94a3b8'],
             borderRadius: 8,
             barThickness: 18
@@ -1660,29 +1770,31 @@
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { right: 44 } },
+          layout: { padding: { right: 86 } },
           onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
           onClick: (_, els) => {
             if (!els.length) return;
             const spec = specSorted[els[0].index][0];
             const items = filtered.filter(x => x.tipo === spec);
             const sum = items.reduce((s, x) => s + x.total, 0);
+            const sumQtd = items.reduce((s, x) => s + x.qtd, 0);
             openChartDrilldown({
               kicker: 'Manutenção · Especialidade Técnica',
               title: `Sistema: ${spec}`,
               subtitle: `${items.length} ordens de serviço encontradas`,
               summary: [
                 { label: 'Gasto Total', value: formatBRL(sum) },
-                { label: 'Participação', value: `${totalValor ? Math.round((sum / totalValor) * 100) : 0}% do total` },
-                { label: 'Ordens (OS)', value: `${items.length} registros` }
+                { label: 'Qtd. Serviços', value: `${sumQtd} serviços` },
+                { label: 'Participação Valor', value: `${totalValor ? Math.round((sum / totalValor) * 100) : 0}%` }
               ],
-              headers: ['Data', 'Placa', 'Descrição', 'Fornecedor', 'Valor'],
+              headers: ['Data', 'Placa', 'Descrição', 'Fornecedor', 'Qtd.', 'Valor'],
               rowsHtml: items.map(r => `
                 <tr>
                   <td class="py-2.5 px-3 tabular-nums text-slate-500">${formatDateBR(r.data)}</td>
                   <td class="py-2.5 px-3 font-bold text-[#0F294A] dark:text-white">${r.placa}</td>
                   <td class="py-2.5 px-3">${r.descricao}</td>
                   <td class="py-2.5 px-3">${r.fornecedor}</td>
+                  <td class="py-2.5 px-3 text-center tabular-nums">${r.qtd}</td>
                   <td class="py-2.5 px-3 font-bold tabular-nums">${formatBRL(r.total)}</td>
                 </tr>
               `).join(''),
@@ -1698,17 +1810,25 @@
               enabled: false,
               external: (ctx) => renderEllcaExternalTooltip(ctx, {
                 badge: 'ESPECIALIDADE',
-                formatValue: (v) => formatBRL(v),
-                getExtra: (lbl, idx) => {
-                  const val = specSorted[idx]?.[1] || 0;
-                  const pct = totalValor ? ((val / totalValor) * 100).toFixed(1) : '0.0';
-                  return `Representa ${pct}% dos custos`;
+                formatValue: (v) => specialtyMetric === 'valor' ? formatBRL(v) : `${v} serviços`,
+                getExtra: (_, idx) => {
+                  const item = specSorted[idx]?.[1] || { valor: 0, qtd: 0 };
+                  return specialtyMetric === 'valor'
+                    ? `Volume: ${item.qtd} serviço(s) executado(s)`
+                    : `Custo acumulado: ${formatBRL(item.valor)}`;
                 }
               })
             }
           },
           scales: {
-            x: { grid: { color: theme.grid }, ticks: { color: theme.text, font: { size: 10 }, callback: v => 'R$' + (v/1000).toFixed(0) + 'k' } },
+            x: {
+              grid: { color: theme.grid },
+              ticks: {
+                color: theme.text,
+                font: { size: 10 },
+                callback: v => specialtyMetric === 'valor' ? 'R$' + (v/1000).toFixed(0) + 'k' : v
+              }
+            },
             y: { grid: { display: false }, ticks: { color: theme.text, font: { size: 11, weight: '500' } } }
           }
         }
@@ -1864,11 +1984,10 @@
     // =========================================================================
     function renderCombustivel() {
       const state = getFilterState();
-      const { unit, category, search } = state;
+      const { category, search } = state;
       const theme = getChartTheme();
 
       const filtered = combustivelData.filter(item => {
-        const matchUnit = unit === 'ALL' || item.unidade === unit;
         const matchTime = matchesTemporalFilter(item.data, state);
         const matchCat = category === 'ALL' || item.combustivel === category || item.posto === category;
         const matchSearch = !search ||
@@ -1876,7 +1995,7 @@
           item.modelo.toLowerCase().includes(search) ||
           item.motorista.toLowerCase().includes(search) ||
           item.posto.toLowerCase().includes(search);
-        return matchUnit && matchTime && matchCat && matchSearch;
+        return matchTime && matchCat && matchSearch;
       });
 
       const totalValor = filtered.reduce((s, x) => s + x.valor, 0);
@@ -2053,7 +2172,7 @@
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { right: 44 } },
+          layout: { padding: { right: 86 } },
           onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
           onClick: (_, els) => {
             if (!els.length) return;
@@ -2173,11 +2292,10 @@
     }
 
     function renderEstrutura() {
-      const { unit, year, category, search } = getFilterState();
+      const { year, category, search } = getFilterState();
       const theme = getChartTheme();
 
       const filtered = estruturaData.filter(item => {
-        const matchUnit = unit === 'ALL' || item.unidade === unit;
         const matchYear = year === 'ALL' || String(item.ano) === year;
         const matchCat = category === 'ALL' || item.obs === category;
         const matchSearch = !search ||
@@ -2186,13 +2304,59 @@
           item.modelo.toLowerCase().includes(search) ||
           item.tipoEquip.toLowerCase().includes(search) ||
           item.obs.toLowerCase().includes(search);
-        return matchUnit && matchYear && matchCat && matchSearch;
+        return matchYear && matchCat && matchSearch;
       });
 
       const totalVeic = filtered.length;
       const novos = filtered.filter(x => x.operando === 'NOVO').length;
+      const operandoCampo = filtered.filter(x => x.operando === 'SIM').length;
       const proprios = filtered.filter(x => x.alugado === 'NÃO').length;
       const alugados = filtered.filter(x => x.alugado === 'SIM').length;
+
+      // Atualiza Resumo Executivo Destrinchado no topo da lâmina Estrutura
+      document.getElementById('e-summary-total-big').textContent = `${totalVeic} veículos ativos`;
+      document.getElementById('e-summary-running-pill').textContent = `${operandoCampo + novos} rodando em operação`;
+
+      document.getElementById('e-summary-status-pills').innerHTML = `
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-500/10 text-[#1D4ED8] dark:text-blue-400">Em Campo: <strong>${operandoCampo}</strong></span>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400">Novos / Implantação: <strong>${novos}</strong></span>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Próprios: <strong>${proprios}</strong> · Alugados: <strong>${alugados}</strong></span>
+      `;
+
+      const typeMap = {};
+      filtered.forEach(x => { typeMap[x.tipoVeiculo] = (typeMap[x.tipoVeiculo] || 0) + 1; });
+      const typeEntries = Object.entries(typeMap).sort((a, b) => b[1] - a[1]);
+
+      document.getElementById('e-breakdown-types').innerHTML = typeEntries.map(([tipo, qtd]) => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#141e2e] border border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">${tipo}</span>
+            <span class="text-base font-extrabold tabular-nums text-[#0F294A] dark:text-white">${qtd} <span class="text-xs font-medium text-slate-400">un.</span></span>
+          </div>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-[#1D4ED8] dark:text-blue-400 tabular-nums">
+            ${totalVeic ? Math.round((qtd / totalVeic) * 100) : 0}%
+          </span>
+        </div>
+      `).join('');
+
+      document.getElementById('e-breakdown-status').innerHTML = `
+        <div class="p-3 rounded-xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20">
+          <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 block">Rodando (Ativos)</span>
+          <span class="text-base font-extrabold tabular-nums text-[#0F294A] dark:text-white">${operandoCampo} veículos</span>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-500/8 dark:bg-amber-500/10 border border-amber-500/20">
+          <span class="text-[11px] font-semibold text-amber-700 dark:text-amber-400 block">Novos / Frota 0km</span>
+          <span class="text-base font-extrabold tabular-nums text-[#0F294A] dark:text-white">${novos} veículos</span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#141e2e] border border-slate-200/70 dark:border-slate-800">
+          <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">Frota Própria</span>
+          <span class="text-base font-extrabold tabular-nums text-[#0F294A] dark:text-white">${proprios} veículos</span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#141e2e] border border-slate-200/70 dark:border-slate-800">
+          <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">Frota Locada</span>
+          <span class="text-base font-extrabold tabular-nums text-[#0F294A] dark:text-white">${alugados} veículos</span>
+        </div>
+      `;
 
       const comEquip = filtered.filter(x => x.fabricante !== '—').length;
       const cestoDuplo = filtered.filter(x => x.tipoEquip === 'CESTO DUPLO').length;
@@ -2515,9 +2679,48 @@
       updateSyncStatusUI('syncing');
 
       try {
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) throw new Error('Falha HTTP ' + res.status);
-        const data = await res.json();
+        let data = null;
+        try {
+          const res = await fetch(url, {
+            method: 'GET',
+            mode: 'cors',
+            redirect: 'follow',
+            cache: 'no-store'
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          data = await res.json();
+        } catch (fetchErr) {
+          // Fallback resiliente via JSONP caso o ambiente/sandbox bloqueie CORS ou redirects do Apps Script
+          data = await new Promise((resolve, reject) => {
+            const cbName = 'ellcaSheetsCb_' + Date.now();
+            const script = document.createElement('script');
+            const timeout = setTimeout(() => {
+              delete window[cbName];
+              script.remove();
+              reject(new Error('Timeout ou acesso bloqueado no ambiente atual'));
+            }, 8000);
+
+            window[cbName] = (payload) => {
+              clearTimeout(timeout);
+              delete window[cbName];
+              script.remove();
+              resolve(payload);
+            };
+
+            script.onerror = () => {
+              clearTimeout(timeout);
+              delete window[cbName];
+              script.remove();
+              reject(fetchErr);
+            };
+
+            const sep = url.includes('?') ? '&' : '?';
+            script.src = `${url}${sep}callback=${cbName}&_t=${Date.now()}`;
+            document.head.appendChild(script);
+          });
+        }
+
+        if (!data) throw new Error('Resposta vazia da API');
 
         if (Array.isArray(data.manutencao) && data.manutencao.length > 0) {
           manutencaoData = data.manutencao.map((r, i) => ({
@@ -2584,10 +2787,9 @@
         updateSyncStatusUI('live', nowStr);
         applyGlobalFilters();
         if (!silent) showToast('Dados atualizados com sucesso!');
-      } catch (err) {
-        console.error(err);
+      } catch (_err) {
         updateSyncStatusUI('offline');
-        if (!silent) showToast('Não foi possível sincronizar agora. Tentando novamente em breve.');
+        if (!silent) showToast('Modo local ativo (verifique permissão pública no Apps Script ou publique no GitHub Pages).');
       } finally {
         icon.classList.remove('animate-spin');
       }
