@@ -187,10 +187,10 @@
 
       <!-- Identidade Visual ELLCA Locações e Serviços -->
       <div class="flex items-center gap-3.5">
-        <!-- Logo Oficial logo_ellca.png com fallback automático para emblema vetorial -->
+        <!-- Logo Oficial logo_elca.png com fallback automático para emblema vetorial -->
         <div id="brand-logo-container" class="h-10 min-w-[2.5rem] max-w-[140px] rounded-2xl bg-gradient-to-br from-[#0F294A] via-[#163B6B] to-[#1D4ED8] text-white flex items-center justify-center shadow-md shadow-blue-950/20 relative overflow-hidden px-1.5">
           <img
-            src="logo_ellca.png"
+            src="logo_elca.png"
             alt="ELLCA Locações"
             class="h-8 w-auto object-contain"
             onload="document.getElementById('brand-logo-container').classList.remove('bg-gradient-to-br','from-[#0F294A]','via-[#163B6B]','to-[#1D4ED8]','px-1.5'); this.nextElementSibling.classList.add('hidden');"
@@ -454,16 +454,24 @@
         <div class="lg:col-span-8 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-              <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Evolução de Custos (R$) vs. Volume de Serviços (Qtd.)</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Área contínua em reais e linha tracejada indicando quantidade executada</p>
+              <h2 id="m-evol-title" class="text-sm font-bold text-[#0F294A] dark:text-white">Evolução de Custos (R$) vs. Volume de Serviços (Qtd.)</h2>
+              <p id="m-evol-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Acompanhamento temporal em reais e linha tracejada indicando quantidade executada</p>
             </div>
-            <div class="flex items-center gap-4 text-xs">
-              <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]"></span> Valor (R$)
-              </span>
-              <span class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium">
-                <span class="w-3 border-t-2 border-dashed border-amber-500"></span> Qtd. Serviços
-              </span>
+            <div class="flex flex-wrap items-center gap-3">
+              <!-- Seletor de Granularidade: Dia | Mês | Ano -->
+              <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-[#141e2e] border border-slate-200/80 dark:border-slate-700/80">
+                <button id="btn-gran-day" onclick="setEvolutionGranularity('day')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer">Dia</button>
+                <button id="btn-gran-month" onclick="setEvolutionGranularity('month')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Mês</button>
+                <button id="btn-gran-year" onclick="setEvolutionGranularity('year')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Ano</button>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]"></span> Valor (R$)
+                </span>
+                <span class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium">
+                  <span class="w-3 border-t-2 border-dashed border-amber-500"></span> Qtd.
+                </span>
+              </div>
             </div>
           </div>
           <div class="h-72 w-full relative">
@@ -472,25 +480,20 @@
         </div>
 
         <div class="lg:col-span-4 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
-          <div>
-            <div class="flex items-start justify-between gap-2 mb-3">
-              <div>
-                <h2 id="m-spec-title" class="text-sm font-bold text-[#0F294A] dark:text-white">Gasto por Especialidade</h2>
-                <p id="m-spec-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Distribuição financeira por sistema técnico</p>
-              </div>
-              <!-- Seletor Valor (R$) vs Quantidade de Serviços -->
-              <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-[#141e2e] border border-slate-200/80 dark:border-slate-700/80 shrink-0">
-                <button id="btn-spec-val" onclick="setSpecialtyMetric('valor')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer">
-                  Valor (R$)
-                </button>
-                <button id="btn-spec-qtd" onclick="setSpecialtyMetric('qtd')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">
-                  Qtd. Serv.
-                </button>
-              </div>
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 id="m-spec-title" class="text-sm font-bold text-[#0F294A] dark:text-white">Gasto por Especialidade</h2>
+              <p id="m-spec-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Distribuição financeira por sistema técnico</p>
+            </div>
+            <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-[#141e2e] border border-slate-200/80 dark:border-slate-700/80 shrink-0">
+              <button id="btn-spec-val" onclick="setSpecialtyMetric('valor')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer">Valor (R$)</button>
+              <button id="btn-spec-qtd" onclick="setSpecialtyMetric('qtd')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Qtd. Serv.</button>
             </div>
           </div>
-          <div class="h-72 w-full relative">
-            <canvas id="chart-m-specialty"></canvas>
+          <div class="h-72 w-full overflow-y-auto sleek-scroll pr-1.5">
+            <div id="chart-m-specialty-wrapper" class="relative w-full" style="height: 288px;">
+              <canvas id="chart-m-specialty"></canvas>
+            </div>
           </div>
         </div>
       </div>
@@ -942,7 +945,7 @@
     <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
       <div class="flex items-center gap-2">
         <div class="h-5 w-5 rounded-md bg-gradient-to-br from-[#0F294A] to-[#1D4ED8] flex items-center justify-center overflow-hidden shrink-0">
-          <img src="logo_ellca.png" alt="ELLCA" class="h-4 w-4 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+          <img src="logo_elca.png" alt="ELLCA" class="h-4 w-4 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
           <svg class="w-3.5 h-3.5 hidden" viewBox="0 0 28 28" fill="none"><path d="M5 7H22L19.5 11.5H9.5V13.2H18L16.2 17H9.5V18.8H21L19 23H5V7Z" fill="white"/><path d="M20.5 5L16.5 13.5H20L18 22L24.5 12H20.8L22.5 5H20.5Z" fill="#F59E0B"/></svg>
         </div>
         <span class="text-[10px] font-extrabold tracking-wider uppercase text-[#0F294A] dark:text-amber-400">ELLCA · Analytics</span>
@@ -963,7 +966,7 @@
       <div class="flex items-start justify-between gap-3 mb-4">
         <div class="flex items-center gap-3">
           <div class="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#0F294A] to-[#1D4ED8] flex items-center justify-center overflow-hidden shrink-0">
-            <img src="logo_ellca.png" alt="ELLCA" class="h-7 w-7 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+            <img src="logo_elca.png" alt="ELLCA" class="h-7 w-7 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
             <svg class="w-5 h-5 hidden" viewBox="0 0 28 28" fill="none"><path d="M5 7H22L19.5 11.5H9.5V13.2H18L16.2 17H9.5V18.8H21L19 23H5V7Z" fill="white"/><path d="M20.5 5L16.5 13.5H20L18 22L24.5 12H20.8L22.5 5H20.5Z" fill="#F59E0B"/></svg>
           </div>
           <div>
@@ -1065,12 +1068,36 @@
     let activeBlade = 'manutencao';
     let showDataLabels = true;
     let specialtyMetric = 'valor'; // 'valor' ou 'qtd'
+    let evolutionGranularity = 'day'; // 'day', 'month' ou 'year'
     const charts = {};
     const REFERENCE_DATE = new Date('2026-12-16T00:00:00');
 
     // Pré-carrega a logo da ELLCA para marca d'água nos gráficos de linha
     const watermarkImg = new Image();
-    watermarkImg.src = 'logo_ellca.png';
+    watermarkImg.src = 'logo_elca.png';
+
+    function setEvolutionGranularity(gran) {
+      evolutionGranularity = gran;
+      ['day', 'month', 'year'].forEach(g => {
+        const btn = document.getElementById(`btn-gran-${g}`);
+        if (!btn) return;
+        if (g === gran) {
+          btn.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer';
+        }
+      });
+
+      const subMap = {
+        day: 'Acompanhamento dia a dia (DD/MM) em reais e quantidade executada',
+        month: 'Acompanhamento mensal (MM/AA) em reais e quantidade executada',
+        year: 'Acompanhamento anual (AAAA) em reais e quantidade executada'
+      };
+      const subEl = document.getElementById('m-evol-subtitle');
+      if (subEl) subEl.textContent = subMap[gran];
+
+      renderManutencao();
+    }
 
     function setSpecialtyMetric(metric) {
       specialtyMetric = metric;
@@ -1633,26 +1660,44 @@
       createNeonSparkline('spark-m-3', [1100, 950, 1500, 1430, 1900, 1350, 1065], '#06b6d4');
       createNeonSparkline('spark-m-4', [60, 75, 50, 80, 65, 70, corrPct || 50], '#f43f5e');
 
-      const monthMap = {};
-      [...filtered].reverse().forEach(item => {
-        const ym = item.data.slice(0, 7);
-        if (!monthMap[ym]) monthMap[ym] = { valor: 0, qtd: 0, items: [] };
-        monthMap[ym].valor += item.total;
-        monthMap[ym].qtd += item.qtd;
-        monthMap[ym].items.push(item);
+      // Agrupamento dinâmico conforme a escolha: Dia, Mês ou Ano
+      const timeMap = {};
+      [...filtered]
+        .filter(item => item.data && item.data.length >= 4)
+        .sort((a, b) => a.data.localeCompare(b.data))
+        .forEach(item => {
+          let key = '';
+          if (evolutionGranularity === 'day') {
+            if (item.data.length < 10) return;
+            key = item.data.slice(0, 10); // YYYY-MM-DD
+          } else if (evolutionGranularity === 'month') {
+            if (item.data.length < 7) return;
+            key = item.data.slice(0, 7);  // YYYY-MM
+          } else {
+            key = item.data.slice(0, 4);  // YYYY
+          }
+          if (!timeMap[key]) timeMap[key] = { valor: 0, qtd: 0, items: [] };
+          timeMap[key].valor += item.total;
+          timeMap[key].qtd += item.qtd;
+          timeMap[key].items.push(item);
+        });
+
+      const tKeys = Object.keys(timeMap);
+      const tLabels = tKeys.map(k => {
+        if (evolutionGranularity === 'day') return `${k.slice(8, 10)}/${k.slice(5, 7)}`;
+        if (evolutionGranularity === 'month') return `${k.slice(5, 7)}/${k.slice(2, 4)}`;
+        return k;
       });
-      const mKeys = Object.keys(monthMap);
-      const mLabels = mKeys.map(ym => `${ym.slice(5)}/${ym.slice(2, 4)}`);
 
       if (charts['chart-m-evolution']) charts['chart-m-evolution'].destroy();
       charts['chart-m-evolution'] = new Chart(document.getElementById('chart-m-evolution'), {
         type: 'line',
         data: {
-          labels: mLabels,
+          labels: tLabels,
           datasets: [
             {
               label: 'Custo Total (R$)',
-              data: Object.values(monthMap).map(v => v.valor),
+              data: tKeys.map(k => timeMap[k].valor),
               yAxisID: 'y',
               borderColor: '#1D4ED8',
               borderWidth: 2.5,
@@ -1672,7 +1717,7 @@
             },
             {
               label: 'Qtd. Serviços',
-              data: Object.values(monthMap).map(v => v.qtd),
+              data: tKeys.map(k => timeMap[k].qtd),
               yAxisID: 'y1',
               borderColor: '#F59E0B',
               borderWidth: 2,
@@ -1694,14 +1739,20 @@
           onClick: (_, els) => {
             if (!els.length) return;
             const idx = els[0].index;
-            const ym = mKeys[idx];
-            const bucket = monthMap[ym];
+            const key = tKeys[idx];
+            const bucket = timeMap[key];
+            const periodTitle = evolutionGranularity === 'day'
+              ? `Dia ${formatDateBR(key)}`
+              : evolutionGranularity === 'month'
+                ? `Mês ${tLabels[idx]}`
+                : `Ano ${key}`;
+
             openChartDrilldown({
-              kicker: 'Manutenção · Competência Mensal',
-              title: `Serviços Executados em ${mLabels[idx]}`,
-              subtitle: `${bucket.items.length} ordens registradas no mês`,
+              kicker: `Manutenção · Visão por ${evolutionGranularity === 'day' ? 'Dia' : evolutionGranularity === 'month' ? 'Mês' : 'Ano'}`,
+              title: `Serviços Executados — ${periodTitle}`,
+              subtitle: `${bucket.items.length} ordens registradas no período`,
               summary: [
-                { label: 'Total no Mês', value: formatBRL(bucket.valor) },
+                { label: 'Total no Período', value: formatBRL(bucket.valor) },
                 { label: 'Volume Serviços', value: `${bucket.qtd} un.` },
                 { label: 'Ticket Médio', value: formatBRL(bucket.qtd ? bucket.valor / bucket.qtd : 0) }
               ],
@@ -1716,8 +1767,15 @@
                 </tr>
               `).join(''),
               filterAction: () => {
-                document.getElementById('filter-year').value = ym.slice(0, 4);
-                document.getElementById('filter-month').value = ym.slice(5, 7);
+                if (evolutionGranularity === 'day') {
+                  document.getElementById('filter-date-start').value = key;
+                  document.getElementById('filter-date-end').value = key;
+                } else if (evolutionGranularity === 'month') {
+                  document.getElementById('filter-year').value = key.slice(0, 4);
+                  document.getElementById('filter-month').value = key.slice(5, 7);
+                } else {
+                  document.getElementById('filter-year').value = key;
+                }
                 applyGlobalFilters();
               }
             });
@@ -1727,11 +1785,17 @@
             tooltip: {
               enabled: false,
               external: (ctx) => renderEllcaExternalTooltip(ctx, {
-                badge: 'MENSAL',
-                formatTitle: (lbl) => `Competência ${lbl}`,
+                badge: evolutionGranularity === 'day' ? 'DIÁRIO' : evolutionGranularity === 'month' ? 'MENSAL' : 'ANUAL',
+                formatTitle: (_, idx) => {
+                  const k = tKeys[idx];
+                  if (!k) return 'Período';
+                  if (evolutionGranularity === 'day') return `Dia ${formatDateBR(k)}`;
+                  if (evolutionGranularity === 'month') return `Mês ${tLabels[idx]}`;
+                  return `Ano ${k}`;
+                },
                 formatValue: (v, dsIdx) => dsIdx === 0 ? formatBRL(v) : `${v} serviços`,
                 getExtra: (_, idx) => {
-                  const b = monthMap[mKeys[idx]];
+                  const b = timeMap[tKeys[idx]];
                   return b && b.qtd ? `Média: ${formatBRL(b.valor / b.qtd)} / serv.` : 'Manutenção Frota';
                 }
               })
@@ -1753,6 +1817,13 @@
       });
       const specSorted = Object.entries(specMap).sort((a, b) => b[1][specialtyMetric] - a[1][specialtyMetric]);
 
+      // Altura dinâmica para garantir espaçamento confortável entre barras com scroll vertical
+      const specWrapper = document.getElementById('chart-m-specialty-wrapper');
+      if (specWrapper) {
+        const dynamicHeight = Math.max(288, specSorted.length * 38);
+        specWrapper.style.height = `${dynamicHeight}px`;
+      }
+
       if (charts['chart-m-specialty']) charts['chart-m-specialty'].destroy();
       charts['chart-m-specialty'] = new Chart(document.getElementById('chart-m-specialty'), {
         type: 'bar',
@@ -1763,7 +1834,9 @@
             data: specSorted.map(s => s[1][specialtyMetric]),
             backgroundColor: ['#0F294A', '#1D4ED8', '#F59E0B', '#0284c7', '#ea580c', '#64748b', '#94a3b8'],
             borderRadius: 8,
-            barThickness: 18
+            barThickness: 20,
+            categoryPercentage: 0.8,
+            barPercentage: 0.85
           }]
         },
         options: {
