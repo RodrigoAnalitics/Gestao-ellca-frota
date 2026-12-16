@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELLCA Locações e Serviços — Painel Gerencial de Frota</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ellca: {
+              navy: '#0F294A',
+              royal: '#1D4ED8',
+              amber: '#F59E0B',
+              orange: '#EA580C',
+            },
+            obsidian: {
+              950: '#090d14',
+              900: '#0f1622',
+              850: '#141e2e',
+              800: '#1b273b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      transition: background-color 0.35s var(--ease-fluid), color 0.35s var(--ease-fluid);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Indicador deslizante das lâminas */
+    .pill-indicator {
+      transition: transform 0.38s var(--ease-fluid), width 0.38s var(--ease-fluid);
+    }
+
+    /* Animação de entrada suave ao trocar de lâmina */
+    .blade-view {
+      animation: bladeReveal 0.42s var(--ease-fluid) forwards;
+    }
+
+    @keyframes bladeReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.996);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Cartões com brilho diagonal suave (Shimmer Sweep) + Spotlight Hover */
+    .saas-card {
+      position: relative;
+      overflow: hidden;
+      transition: background-color 0.35s var(--ease-fluid),
+                  border-color 0.35s var(--ease-fluid),
+                  transform 0.28s var(--ease-fluid),
+                  box-shadow 0.28s var(--ease-fluid);
+    }
+
+    .saas-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -140%;
+      width: 85%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.0) 35%,
+        rgba(255, 255, 255, 0.42) 50%,
+        rgba(255, 255, 255, 0.0) 65%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      transition: left 0.85s var(--ease-fluid);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .dark .saas-card::before {
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(245, 158, 11, 0.0) 35%,
+        rgba(245, 158, 11, 0.09) 50%,
+        rgba(29, 78, 216, 0.0) 65%,
+        transparent 100%
+      );
+    }
+
+    .saas-card:hover::before {
+      left: 165%;
+    }
+
+    .saas-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -10px rgba(15, 41, 74, 0.10);
+    }
+
+    .dark .saas-card:hover {
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Rolagem estilizada, translúcida e sem setas */
+    .sleek-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+    }
+
+    .sleek-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    .sleek-scroll::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    .sleek-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sleek-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.26);
+      border-radius: 9999px;
+      transition: background 0.2s ease;
+    }
+
+    .sleek-scroll:hover::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.48);
+    }
+
+    .dark .sleek-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    .dark .sleek-scroll:hover::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.35);
+    }
+
+    /* Pulso neon suave para indicador Ao Vivo e sparklines */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(1.18); }
+    }
+    .neon-dot-pulse {
+      animation: pulseGlow 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-[#f3f5f8] text-slate-900 dark:bg-[#090d14] dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-[#0F294A] selection:text-white">
+
+  <!-- Cabeçalho Executivo Full-Width -->
+  <header class="sticky top-0 z-30 w-full bg-white/88 dark:bg-[#0f1622]/88 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300">
+    <div class="w-full px-4 sm:px-7 py-3 flex flex-wrap items-center justify-between gap-4">
+
+      <!-- Identidade Visual ELLCA Locações e Serviços -->
+      <div class="flex items-center gap-3.5">
+        <!-- Logo Oficial logo_elca.png com fallback automático para emblema vetorial -->
+        <div id="brand-logo-container" class="h-10 min-w-[2.5rem] max-w-[140px] rounded-2xl bg-gradient-to-br from-[#0F294A] via-[#163B6B] to-[#1D4ED8] text-white flex items-center justify-center shadow-md shadow-blue-950/20 relative overflow-hidden px-1.5">
+          <img
+            src="logo_elca.png"
+            alt="ELLCA Locações"
+            class="h-8 w-auto object-contain"
+            onload="document.getElementById('brand-logo-container').classList.remove('bg-gradient-to-br','from-[#0F294A]','via-[#163B6B]','to-[#1D4ED8]','px-1.5'); this.nextElementSibling.classList.add('hidden');"
+            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+          />
+          <svg class="w-6 h-6 hidden" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 7H22L19.5 11.5H9.5V13.2H18L16.2 17H9.5V18.8H21L19 23H5V7Z" fill="white"/>
+            <path d="M20.5 5L16.5 13.5H20L18 22L24.5 12H20.8L22.5 5H20.5Z" fill="#F59E0B"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base tracking-tight text-[#0F294A] dark:text-white">ELLCA</span>
+            <!-- Seletor de Unidade / Razão Social -->
+            <div class="relative inline-flex items-center">
+              <select id="company-unit" onchange="applyGlobalFilters()" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/12 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400 border border-amber-500/25 outline-none cursor-pointer">
+                <option value="ALL">Consolidado Grupo Ellca</option>
+                <option value="ELLCA 1">Ellca Locações</option>
+                <option value="ELLCA 2">Ellca 2 Locações e Serviços</option>
+              </select>
+            </div>
+          </div>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Gestão Executiva de Frota &amp; Operações · Pará</span>
+        </div>
+      </div>
+
+      <!-- Navegação em Pílula Deslizante entre as 3 Lâminas -->
+      <nav id="blade-nav" class="relative inline-flex items-center p-1 rounded-full bg-slate-100/95 dark:bg-[#141e2e] border border-slate-200/80 dark:border-slate-800 order-3 lg:order-2 w-full sm:w-auto justify-between sm:justify-start">
+        <div id="pill-slider" class="pill-indicator absolute top-1 bottom-1 left-1 rounded-full bg-[#0F294A] dark:bg-[#1D4ED8] shadow-sm pointer-events-none"></div>
+        <button data-blade="manutencao" onclick="switchBlade('manutencao')" class="blade-tab relative z-10 flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs font-semibold text-white transition-colors duration-200 flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
+          <span>Manutenção</span>
+        </button>
+        <button data-blade="combustivel" onclick="switchBlade('combustivel')" class="blade-tab relative z-10 flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors duration-200 flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="fuel" class="w-3.5 h-3.5"></i>
+          <span>Combustível</span>
+        </button>
+        <button data-blade="estrutura" onclick="switchBlade('estrutura')" class="blade-tab relative z-10 flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors duration-200 flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+          <span>Estrutura</span>
+        </button>
+      </nav>
+
+      <!-- Controles à Direita: Status Tempo Real + Conectar Planilha + Rótulos ON/OFF + Dark/Light Mode -->
+      <div class="flex items-center gap-2 order-2 lg:order-3">
+        <!-- Badge Status de Sincronização em Tempo Real -->
+        <div id="sync-status-badge" onclick="openDataModal()" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-100/90 dark:bg-[#141e2e] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 cursor-pointer hover:border-[#1D4ED8]/50 transition" title="Clique para configurar sincronização com Google Sheets">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="sync-status-text">Dados Demo</span>
+          <span id="sync-last-time" class="text-[10px] text-slate-400 font-normal hidden md:inline"></span>
+        </div>
+
+        <!-- Botão Conectar Planilha -->
+        <button onclick="openDataModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0F294A] dark:bg-[#1D4ED8] text-white hover:opacity-95 shadow-xs transition cursor-pointer">
+          <i data-lucide="refresh-cw" id="sync-icon" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span class="hidden md:inline">Conectar Planilha</span>
+        </button>
+
+        <!-- Toggle Opcional de Rótulos de Dados nos Gráficos -->
+        <button onclick="toggleDataLabels()" id="labels-toggle" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#141e2e] text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700/80 hover:border-amber-500/50 transition cursor-pointer" title="Exibir ou ocultar valores numéricos nos gráficos">
+          <i data-lucide="tag" class="w-3.5 h-3.5 text-amber-500"></i>
+          <span class="hidden xl:inline">Rótulos:</span>
+          <span id="labels-state-text" class="text-[#0F294A] dark:text-amber-400 font-bold">ON</span>
+        </button>
+
+        <!-- Toggle Suave Light / Dark Mode -->
+        <button onclick="toggleTheme()" id="theme-toggle" class="w-9 h-9 rounded-full bg-white dark:bg-[#141e2e] border border-slate-200/90 dark:border-slate-700/80 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Alternar Tema Claro / Escuro">
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-[#0F294A]"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+        </button>
+
+        <!-- Badge Gerência -->
+        <div class="hidden 2xl:flex items-center gap-2 pl-2 pr-3 py-1 rounded-full bg-slate-100/90 dark:bg-[#141e2e] border border-slate-200/70 dark:border-slate-800">
+          <div class="w-7 h-7 rounded-full bg-gradient-to-br from-[#0F294A] to-[#1D4ED8] text-amber-400 text-xs font-extrabold flex items-center justify-center">EL</div>
+          <div class="leading-tight">
+            <span class="block text-[10px] text-slate-400">Acesso Restrito</span>
+            <span class="block text-xs font-semibold text-slate-800 dark:text-slate-200">Diretoria / Frota</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Barra de Filtros Globais Full-Width (Ano, Mês, Data Específica, Categoria e Busca) -->
+  <div class="w-full bg-white/65 dark:bg-[#0f1622]/65 border-b border-slate-200/70 dark:border-slate-800/70 backdrop-blur-md">
+    <div class="w-full px-4 sm:px-7 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 id="blade-heading" class="text-lg sm:text-xl font-bold tracking-tight text-[#0F294A] dark:text-white">
+            Manutenção &amp; Serviços
+          </h1>
+          <span id="active-period-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#0F294A]/8 dark:bg-amber-500/15 text-[#0F294A] dark:text-amber-300">
+            Todo o Histórico
+          </span>
+        </div>
+        <p id="blade-subheading" class="text-xs text-slate-500 dark:text-slate-400">
+          Custos de insumos, mão de obra, volume de ordens e desempenho de fornecedores
+        </p>
+      </div>
+
+      <!-- Controles de Filtro Temporais e Categóricos -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Filtro Ano -->
+        <div class="inline-flex items-center gap-1.5 bg-white dark:bg-[#141e2e] border border-slate-200/90 dark:border-slate-700/80 rounded-full px-3 py-1.5">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-500"></i>
+          <select id="filter-year" onchange="applyGlobalFilters()" class="bg-transparent text-xs font-medium text-slate-700 dark:text-slate-200 outline-none cursor-pointer">
+            <option value="ALL">Ano: Todos</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+          </select>
+        </div>
+
+        <!-- Filtro Mês -->
+        <div class="inline-flex items-center gap-1.5 bg-white dark:bg-[#141e2e] border border-slate-200/90 dark:border-slate-700/80 rounded-full px-3 py-1.5">
+          <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#1D4ED8] dark:text-blue-400"></i>
+          <select id="filter-month" onchange="applyGlobalFilters()" class="bg-transparent text-xs font-medium text-slate-700 dark:text-slate-200 outline-none cursor-pointer">
+            <option value="ALL">Mês: Todos</option>
+            <option value="01">Janeiro</option>
+            <option value="02">Fevereiro</option>
+            <option value="03">Março</option>
+            <option value="04">Abril</option>
+            <option value="05">Maio</option>
+            <option value="06">Junho</option>
+            <option value="07">Julho</option>
+            <option value="08">Agosto</option>
+            <option value="09">Setembro</option>
+            <option value="10">Outubro</option>
+            <option value="11">Novembro</option>
+            <option value="12">Dezembro</option>
+          </select>
+        </div>
+
+        <!-- Filtro Data Específica / Intervalo -->
+        <div class="inline-flex items-center gap-1.5 bg-white dark:bg-[#141e2e] border border-slate-200/90 dark:border-slate-700/80 rounded-full px-3 py-1">
+          <span class="text-[11px] text-slate-400 font-medium">De:</span>
+          <input type="date" id="filter-date-start" onchange="applyGlobalFilters()" class="bg-transparent text-xs font-medium text-slate-700 dark:text-slate-200 outline-none cursor-pointer" title="Data inicial ou data específica" />
+          <span class="text-[11px] text-slate-400 font-medium">Até:</span>
+          <input type="date" id="filter-date-end" onchange="applyGlobalFilters()" class="bg-transparent text-xs font-medium text-slate-700 dark:text-slate-200 outline-none cursor-pointer" title="Data final (opcional)" />
+          <button onclick="clearDateRange()" id="clear-dates-btn" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer" title="Limpar datas">✕</button>
+        </div>
+
+        <!-- Filtro Categoria -->
+        <div class="inline-flex items-center gap-1.5 bg-white dark:bg-[#141e2e] border border-slate-200/90 dark:border-slate-700/80 rounded-full px-3 py-1.5">
+          <i data-lucide="filter" class="w-3.5 h-3.5 text-[#1D4ED8] dark:text-blue-400"></i>
+          <select id="filter-category" onchange="applyGlobalFilters()" class="bg-transparent text-xs font-medium text-slate-700 dark:text-slate-200 outline-none cursor-pointer">
+            <option value="ALL">Categoria: Todas</option>
+          </select>
+        </div>
+
+        <!-- Busca -->
+        <div class="relative flex-1 sm:flex-initial sm:w-52">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input
+            id="filter-search"
+            type="text"
+            oninput="applyGlobalFilters()"
+            placeholder="Placa, modelo, equipe..."
+            class="w-full pl-8 pr-3 py-1.5 bg-white dark:bg-[#141e2e] border border-slate-200/90 dark:border-slate-700/80 focus:border-[#1D4ED8] dark:focus:border-amber-500 rounded-full text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none transition"
+          />
+        </div>
+
+        <button onclick="resetFilters()" class="p-1.5 rounded-full bg-white dark:bg-[#141e2e] border border-slate-200/90 dark:border-slate-700/80 text-slate-500 hover:text-[#0F294A] dark:hover:text-amber-400 transition cursor-pointer" title="Resetar todos os filtros">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Área Principal das Lâminas (100% Largura da Tela) -->
+  <main class="flex-1 w-full px-4 sm:px-7 py-6">
+
+    <!-- =====================================================================
+         LÂMINA 1: MANUTENÇÃO (Valor R$ e Quantidade de Serviços)
+         ===================================================================== -->
+    <section id="view-manutencao" class="blade-view space-y-5">
+      <!-- 4 Cards KPI com Shimmer e Sparklines -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-500/10 text-[#1D4ED8] dark:text-blue-400 flex items-center justify-center">
+                <i data-lucide="dollar-sign" class="w-3.5 h-3.5"></i>
+              </span>
+              Custo Total Manutenção
+            </span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-[#1D4ED8] dark:text-blue-400">R$ Consolidado</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div id="m-kpi-total" class="text-2xl font-bold tabular-nums text-[#0F294A] dark:text-white">R$ 0,00</div>
+              <div id="m-kpi-split" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Insumos: R$ 0 · M.O.: R$ 0</div>
+            </div>
+            <div id="spark-m-1" class="w-28 h-11 shrink-0"></div>
+          </div>
+        </div>
+
+        <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+              </span>
+              Quantidade de Serviços
+            </span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400">Volume OS</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div id="m-kpi-qtd" class="text-2xl font-bold tabular-nums text-[#0F294A] dark:text-white">0</div>
+              <div id="m-kpi-os" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 lançamentos registrados</div>
+            </div>
+            <div id="spark-m-2" class="w-28 h-11 shrink-0"></div>
+          </div>
+        </div>
+
+        <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+              </span>
+              Ticket Médio / Serviço
+            </span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400">Eficiência</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div id="m-kpi-ticket" class="text-2xl font-bold tabular-nums text-[#0F294A] dark:text-white">R$ 0,00</div>
+              <div id="m-kpi-top-veic" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Maior demanda: —</div>
+            </div>
+            <div id="spark-m-3" class="w-28 h-11 shrink-0"></div>
+          </div>
+        </div>
+
+        <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+              </span>
+              Corretiva vs. Preventiva
+            </span>
+            <span id="m-kpi-ratio-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400">0% Corr.</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div class="flex-1">
+              <div class="flex items-baseline justify-between mb-1.5">
+                <span id="m-kpi-corr-val" class="text-base font-bold tabular-nums text-[#0F294A] dark:text-white">0 corr.</span>
+                <span id="m-kpi-prev-val" class="text-xs font-semibold tabular-nums text-[#1D4ED8] dark:text-amber-400">0 prev.</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+                <div id="m-bar-corr" class="bg-rose-500 h-full transition-all duration-500" style="width: 70%"></div>
+                <div id="m-bar-prev" class="bg-[#1D4ED8] dark:bg-amber-400 h-full transition-all duration-500" style="width: 30%"></div>
+              </div>
+            </div>
+            <div id="spark-m-4" class="w-20 h-11 shrink-0"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Linha Principal de Gráficos -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Evolução de Custos (R$) vs. Volume de Serviços (Qtd.)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Área contínua em reais e linha tracejada indicando quantidade executada</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs">
+              <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]"></span> Valor (R$)
+              </span>
+              <span class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium">
+                <span class="w-3 border-t-2 border-dashed border-amber-500"></span> Qtd. Serviços
+              </span>
+            </div>
+          </div>
+          <div class="h-72 w-full relative">
+            <canvas id="chart-m-evolution"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Gasto por Especialidade</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Distribuição financeira por sistema técnico</p>
+          </div>
+          <div class="h-72 w-full relative">
+            <canvas id="chart-m-specialty"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segunda Linha: Fornecedores + Tabela com Rolagem Estilizada -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-4 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Execução &amp; Fornecedores</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Terceirizados vs. Oficina Interna</p>
+            <div class="h-44 relative flex items-center justify-center">
+              <canvas id="chart-m-exec"></canvas>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-2.5">Top Fornecedores (R$)</span>
+            <div id="m-top-suppliers" class="space-y-2.5 max-h-44 overflow-y-auto sleek-scroll pr-1"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 saas-card bg-white dark:bg-[#0f1622] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-2xs overflow-hidden flex flex-col">
+          <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Histórico de Ordens de Serviço</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Clique em uma linha para inspecionar insumos e mão de obra</p>
+            </div>
+            <button onclick="exportCurrentCSV('manutencao')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar CSV
+            </button>
+          </div>
+          <div class="overflow-auto max-h-[340px] sleek-scroll flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 z-10 bg-slate-50/95 dark:bg-[#141e2e]/95 backdrop-blur-xs">
+                <tr class="border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <th class="py-3 px-4">Data</th>
+                  <th class="py-3 px-4">Placa / Veículo</th>
+                  <th class="py-3 px-4">Especialidade</th>
+                  <th class="py-3 px-4">Tipo</th>
+                  <th class="py-3 px-4">Fornecedor</th>
+                  <th class="py-3 px-4 text-center">Qtd.</th>
+                  <th class="py-3 px-4 text-right">Total (R$)</th>
+                </tr>
+              </thead>
+              <tbody id="table-m-body" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         LÂMINA 2: COMBUSTÍVEL (Gastos, Litros, Eficiência & Postos Equilibrados)
+         ===================================================================== -->
+    <section id="view-combustivel" class="blade-view hidden space-y-5">
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <i data-lucide="fuel" class="w-3.5 h-3.5"></i>
+              </span>
+              Gasto Total Combustível
+            </span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400">Emissões</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div id="c-kpi-total" class="text-2xl font-bold tabular-nums text-[#0F294A] dark:text-white">R$ 0,00</div>
+              <div id="c-kpi-count" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 abastecimentos</div>
+            </div>
+            <div id="spark-c-1" class="w-28 h-11 shrink-0"></div>
+          </div>
+        </div>
+
+        <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-500/10 text-[#1D4ED8] dark:text-blue-400 flex items-center justify-center">
+                <i data-lucide="droplet" class="w-3.5 h-3.5"></i>
+              </span>
+              Volume Abastecido
+            </span>
+            <span id="c-kpi-avgprice" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-[#1D4ED8] dark:text-blue-400">R$ 0,00/L</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div id="c-kpi-liters" class="text-2xl font-bold tabular-nums text-[#0F294A] dark:text-white">0 L</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Diesel S-10 &amp; Gasolina</div>
+            </div>
+            <div id="spark-c-2" class="w-28 h-11 shrink-0"></div>
+          </div>
+        </div>
+
+        <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+              </span>
+              Eficiência Média (Km/L)
+            </span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">Rendimento</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div id="c-kpi-kml" class="text-2xl font-bold tabular-nums text-[#0F294A] dark:text-white">0,00 km/L</div>
+              <div id="c-kpi-kml-split" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Diesel: — · Gasolina: —</div>
+            </div>
+            <div id="spark-c-3" class="w-28 h-11 shrink-0"></div>
+          </div>
+        </div>
+
+        <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <i data-lucide="route" class="w-3.5 h-3.5"></i>
+              </span>
+              Quilometragem Rodada
+            </span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">Belém / PA</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div id="c-kpi-km" class="text-2xl font-bold tabular-nums text-[#0F294A] dark:text-white">0 km</div>
+              <div id="c-kpi-costkm" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Custo médio: R$ 0,00/km</div>
+            </div>
+            <div id="spark-c-4" class="w-28 h-11 shrink-0"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráficos Principais de Combustível -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Curva de Gasto Mensal (R$) e Volume (Litros)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Acompanhamento de desembolso e consumo da frota</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs">
+              <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Valor Emissão (R$)
+              </span>
+              <span class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium">
+                <span class="w-3 border-t-2 border-dashed border-[#1D4ED8]"></span> Litros (L)
+              </span>
+            </div>
+          </div>
+          <div class="h-72 w-full relative">
+            <canvas id="chart-c-evolution"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Consumo por Modelo de Veículo</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Gasto acumulado por linha operacional</p>
+          </div>
+          <div class="h-72 w-full relative">
+            <canvas id="chart-c-models"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade Inferior Equilibrada (Zero Espaço Vazio): Postos com Scroll Compacto + Tabela de Abastecimentos -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Coluna Esquerda (4 cols): Ranking de Postos Credenciados Compacto + Mix Diesel/Gasolina -->
+        <div class="lg:col-span-4 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Ranking de Postos Credenciados</h2>
+              <span id="c-stations-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 postos</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Belém e Região Metropolitana (rolagem suave)</p>
+
+            <!-- Lista Compacta com Rolagem Translúcida e Sem Setas -->
+            <div id="c-top-stations" class="space-y-2.5 max-h-[215px] overflow-y-auto sleek-scroll pr-1.5"></div>
+          </div>
+
+          <!-- Resumo Complementar Diesel vs Gasolina no Rodapé do Card -->
+          <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-700 dark:text-slate-300">Mix Diesel S-10 vs. Gasolina</span>
+              <span id="c-mix-label" class="font-bold tabular-nums text-[#0F294A] dark:text-amber-400">0% / 0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+              <div id="c-mix-diesel" class="bg-[#0F294A] dark:bg-[#1D4ED8] h-full transition-all duration-500" style="width: 85%"></div>
+              <div id="c-mix-gas" class="bg-amber-500 h-full transition-all duration-500" style="width: 15%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita (8 cols): Tabela de Abastecimentos com Altura Equilibrada e Scroll Estilizado -->
+        <div class="lg:col-span-8 saas-card bg-white dark:bg-[#0f1622] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-2xs overflow-hidden flex flex-col">
+          <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Registro de Abastecimentos</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Monitoramento individual de Km/L, condutor e posto</p>
+            </div>
+            <button onclick="exportCurrentCSV('combustivel')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar CSV
+            </button>
+          </div>
+          <div class="overflow-auto max-h-[295px] sleek-scroll flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 z-10 bg-slate-50/95 dark:bg-[#141e2e]/95 backdrop-blur-xs">
+                <tr class="border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <th class="py-3 px-4">Data</th>
+                  <th class="py-3 px-4">Placa / Modelo</th>
+                  <th class="py-3 px-4">Motorista</th>
+                  <th class="py-3 px-4">Combustível</th>
+                  <th class="py-3 px-4 text-right">Litros</th>
+                  <th class="py-3 px-4 text-center">Média Km/L</th>
+                  <th class="py-3 px-4 text-right">Valor (R$)</th>
+                </tr>
+              </thead>
+              <tbody id="table-c-body" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         LÂMINA 3: ESTRUTURA (Frota Ativa, Equipamentos e Conformidade)
+         ===================================================================== -->
+    <section id="view-estrutura" class="blade-view hidden space-y-5">
+      <!-- 4 KPI Cards com Pulso Neon -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-500/10 text-[#1D4ED8] dark:text-blue-400 flex items-center justify-center">
+                <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+              </span>
+              Frota Total Ativa
+            </span>
+            <span id="e-kpi-new-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400">0 Novos</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div id="e-kpi-total" class="text-2xl font-bold tabular-nums text-[#0F294A] dark:text-white">0 veículos</div>
+              <div id="e-kpi-ownership" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Próprios: 0 · Alugados: 0</div>
+            </div>
+            <div id="spark-e-1" class="w-24 h-11 shrink-0"></div>
+          </div>
+        </div>
+
+        <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                <i data-lucide="crane" class="w-3.5 h-3.5"></i>
+              </span>
+              Implementos / Cestos
+            </span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400">PHD &amp; MASAL</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div id="e-kpi-equip" class="text-2xl font-bold tabular-nums text-[#0F294A] dark:text-white">0 equip.</div>
+              <div id="e-kpi-equip-split" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Cesto Duplo: 0 · Guindauto: 0</div>
+            </div>
+            <div id="spark-e-2" class="w-24 h-11 shrink-0"></div>
+          </div>
+        </div>
+
+        <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+              </span>
+              Idade Média da Frota
+            </span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400">Renovação</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div id="e-kpi-age" class="text-2xl font-bold tabular-nums text-[#0F294A] dark:text-white">0,0 anos</div>
+              <div id="e-kpi-modern" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 veículos 2024/2025</div>
+            </div>
+            <div id="spark-e-3" class="w-24 h-11 shrink-0"></div>
+          </div>
+        </div>
+
+        <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <i data-lucide="file-warning" class="w-3.5 h-3.5"></i>
+              </span>
+              Vencimentos Técnicos
+            </span>
+            <span id="e-kpi-alert-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400">0 Alertas</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div id="e-kpi-alerts" class="text-2xl font-bold tabular-nums text-[#0F294A] dark:text-white">0 pendências</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Tacógrafo, Ensaio Elétrico e Acústico</div>
+            </div>
+            <div id="spark-e-4" class="w-24 h-11 shrink-0"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráficos de Estrutura & Conformidade -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
+          <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Distribuição por Frente Operacional</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Equipes alocadas por tipo de operação em campo</p>
+          <div class="h-64 w-full relative">
+            <canvas id="chart-e-operations"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
+          <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Implementos &amp; Carrocerias</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Cestos aéreos, guindautos e apoio</p>
+          <div class="h-64 w-full relative">
+            <canvas id="chart-e-equipment"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Conformidade Técnica</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Laudos obrigatórios vigentes</p>
+            <div id="e-compliance-bars" class="space-y-4"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
+            Base operacional: <strong class="text-slate-600 dark:text-slate-300">Belém / PA</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela Detalhada da Frota -->
+      <div class="saas-card bg-white dark:bg-[#0f1622] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-2xs overflow-hidden">
+        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Inventário Técnico da Frota &amp; Vencimentos</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Acompanhamento de tacógrafo, ensaio elétrico e acústico por equipe</p>
+          </div>
+          <button onclick="exportCurrentCSV('estrutura')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar CSV
+          </button>
+        </div>
+        <div class="overflow-auto max-h-[340px] sleek-scroll">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 z-10 bg-slate-50/95 dark:bg-[#141e2e]/95 backdrop-blur-xs">
+              <tr class="border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-4">Equipe</th>
+                <th class="py-3 px-4">Unidade</th>
+                <th class="py-3 px-4">Placa / Modelo</th>
+                <th class="py-3 px-4">Ano / Vínculo</th>
+                <th class="py-3 px-4">Implemento</th>
+                <th class="py-3 px-4">Operação</th>
+                <th class="py-3 px-4">Tacógrafo</th>
+                <th class="py-3 px-4">Ensaio Elétrico</th>
+                <th class="py-3 px-4">Ensaio Acústico</th>
+              </tr>
+            </thead>
+            <tbody id="table-e-body" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: Detalhe da Ordem de Serviço -->
+  <div id="detail-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0f1622] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span id="det-badge" class="inline-block text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full mb-1.5">CORRETIVA</span>
+          <h3 id="det-title" class="text-base font-bold text-[#0F294A] dark:text-white">Serviço</h3>
+          <p id="det-sub" class="text-xs text-slate-500 dark:text-slate-400">Placa · Data</p>
+        </div>
+        <button onclick="closeModal('detail-modal')" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#141e2e] border border-slate-200/70 dark:border-slate-800">
+          <span class="text-[10px] font-semibold uppercase text-slate-400 block mb-1">Descrição Técnica</span>
+          <p id="det-desc" class="text-slate-700 dark:text-slate-200 font-medium leading-relaxed"></p>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#141e2e]">
+            <span class="text-[10px] text-slate-400 block">Insumos</span>
+            <span id="det-insumos" class="font-bold tabular-nums text-[#0F294A] dark:text-white">R$ 0,00</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#141e2e]">
+            <span class="text-[10px] text-slate-400 block">Mão de Obra</span>
+            <span id="det-mo" class="font-bold tabular-nums text-[#0F294A] dark:text-white">R$ 0,00</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20">
+            <span class="text-[10px] text-[#1D4ED8] dark:text-blue-400 block">Total OS</span>
+            <span id="det-total" class="font-bold tabular-nums text-[#0F294A] dark:text-white">R$ 0,00</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 text-slate-500 dark:text-slate-400">
+          <span id="det-exec">Execução: —</span>
+          <strong id="det-supplier" class="text-slate-700 dark:text-slate-200">—</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Conector Google Sheets em Tempo Real + Script + CSV -->
+  <div id="data-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0f1622] rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-bold text-[#0F294A] dark:text-white">Conexão em Tempo Real · Google Sheets</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">API JSON</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Planilha ID: <code class="text-[11px] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">1_BWswAx52A7_sGW8Wsd1OdBNxmxBH7h897UydQyVeyY</code></p>
+        </div>
+        <button onclick="closeModal('data-modal')" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Abas Internas do Modal -->
+      <div class="flex gap-1.5 bg-slate-100 dark:bg-[#141e2e] p-1 rounded-full mb-4 text-xs">
+        <button onclick="switchModalTab('live')" id="mtab-live" class="flex-1 py-1.5 px-3 rounded-full font-semibold bg-[#0F294A] text-white transition cursor-pointer">1. Conectar URL Ao Vivo</button>
+        <button onclick="switchModalTab('script')" id="mtab-script" class="flex-1 py-1.5 px-3 rounded-full font-medium text-slate-600 dark:text-slate-300 transition cursor-pointer">2. Copiar Código Apps Script</button>
+        <button onclick="switchModalTab('csv')" id="mtab-csv" class="flex-1 py-1.5 px-3 rounded-full font-medium text-slate-600 dark:text-slate-300 transition cursor-pointer">3. Importar CSV Manual</button>
+      </div>
+
+      <div class="overflow-y-auto sleek-scroll pr-1 space-y-4 text-xs flex-1">
+        <!-- Tab 1: URL do Apps Script + Auto-Refresh -->
+        <div id="mpanel-live" class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-slate-700 dark:text-slate-200">
+            <p class="leading-relaxed">
+              Cole abaixo a <strong>URL do App da Web</strong> gerada no Google Apps Script da sua planilha. O painel puxará automaticamente as abas <strong>Manutencao</strong>, <strong>Combustivel</strong> e <strong>Estrutura</strong> sem mexer no seu Looker Studio.
+            </p>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-200 mb-1.5">URL do Web App (Google Apps Script):</label>
+            <input
+              type="url"
+              id="apps-script-url-input"
+              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#141e2e] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:border-[#1D4ED8]"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#141e2e] border border-slate-200/80 dark:border-slate-800">
+            <div>
+              <span class="font-semibold text-slate-800 dark:text-slate-200 block">Atualização Automática em Segundo Plano</span>
+              <span class="text-[11px] text-slate-400">Busca novos lançamentos da planilha automaticamente</span>
+            </div>
+            <select id="auto-refresh-select" class="px-3 py-1.5 rounded-full bg-white dark:bg-[#0f1622] border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 outline-none cursor-pointer">
+              <option value="0">Manual (Ao abrir)</option>
+              <option value="30000">A cada 30 segundos</option>
+              <option value="60000" selected>A cada 1 minuto</option>
+              <option value="300000">A cada 5 minutos</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <button onclick="disconnectLiveSheet()" class="px-3.5 py-2 rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 font-semibold cursor-pointer">
+              Voltar para Dados Demo
+            </button>
+            <div class="flex items-center gap-2">
+              <button onclick="saveAndSyncSheet()" class="px-5 py-2 rounded-full bg-[#0F294A] dark:bg-[#1D4ED8] text-white font-semibold hover:opacity-95 shadow-sm flex items-center gap-2 cursor-pointer">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i> Salvar &amp; Sincronizar Agora
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Código Apps Script Pronto para Copiar -->
+        <div id="mpanel-script" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 dark:text-slate-300 font-medium">
+              Na sua planilha, acesse <strong>Extensões → Apps Script</strong>, cole o código e clique em <strong>Implantar → Nova implantação → App da Web</strong> (Acesso: <em>Qualquer pessoa</em>):
+            </span>
+            <button onclick="copyAppsScriptCode()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Código
+            </button>
+          </div>
+
+          <pre id="apps-script-code-box" class="p-3.5 rounded-2xl bg-slate-950 text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-64 sleek-scroll leading-relaxed select-all">const SHEET_ID = '1_BWswAx52A7_sGW8Wsd1OdBNxmxBH7h897UydQyVeyY';
+
+function doGet(e) {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const payload = {
+    updatedAt: new Date().toISOString(),
+    manutencao: parseSheet(ss, ['Manutencao', 'Manutenção']),
+    combustivel: parseSheet(ss, ['Combustivel', 'Combustível']),
+    estrutura: parseSheet(ss, ['Estrutura'])
+  };
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function parseSheet(ss, names) {
+  let sheet = null;
+  for (let i = 0; i < names.length; i++) {
+    sheet = ss.getSheetByName(names[i]);
+    if (sheet) break;
+  }
+  if (!sheet) return [];
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length < 2) return [];
+  const headers = rows[0].map(h => String(h).trim().toUpperCase());
+  return rows.slice(1).filter(r => r.join('').trim() !== '').map(row => {
+    const obj = {};
+    headers.forEach((h, idx) => {
+      let val = row[idx];
+      if (val instanceof Date) {
+        val = Utilities.formatDate(val, 'America/Belem', 'yyyy-MM-dd');
+      }
+      obj[h] = val;
+    });
+    return obj;
+  });
+}</pre>
+        </div>
+
+        <!-- Tab 3: Importar CSV Manual -->
+        <div id="mpanel-csv" class="hidden space-y-4">
+          <div class="p-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-[#141e2e]/70 text-center space-y-2">
+            <i data-lucide="file-spreadsheet" class="w-7 h-7 mx-auto text-[#1D4ED8] dark:text-amber-400"></i>
+            <p class="font-semibold text-slate-800 dark:text-slate-200">Selecione um arquivo CSV exportado da planilha</p>
+            <p class="text-[11px] text-slate-400">Compatível com as abas Manutenção, Combustível ou Estrutura</p>
+            <label class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0F294A] dark:bg-[#1D4ED8] text-white font-semibold cursor-pointer hover:opacity-95 transition mt-1">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Escolher Arquivo CSV
+              <input type="file" accept=".csv" onchange="handleCSVUpload(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-[#0F294A] dark:bg-slate-800 text-white text-xs font-medium px-4 py-3 rounded-full shadow-xl border border-amber-500/30 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+    <span id="toast-msg">Atualizado</span>
+  </div>
+
+  <!-- TOOLTIP EXECUTIVO PERSONALIZADO COM LOGO ELLCA -->
+  <div id="ellca-rich-tooltip" class="fixed z-50 pointer-events-none opacity-0 scale-95 transition-all duration-150 bg-white/95 dark:bg-[#0f1622]/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-700/90 rounded-2xl shadow-2xl p-3.5 min-w-[235px] max-w-[300px]">
+    <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
+      <div class="flex items-center gap-2">
+        <div class="h-5 w-5 rounded-md bg-gradient-to-br from-[#0F294A] to-[#1D4ED8] flex items-center justify-center overflow-hidden shrink-0">
+          <img src="logo_elca.png" alt="ELLCA" class="h-4 w-4 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+          <svg class="w-3.5 h-3.5 hidden" viewBox="0 0 28 28" fill="none"><path d="M5 7H22L19.5 11.5H9.5V13.2H18L16.2 17H9.5V18.8H21L19 23H5V7Z" fill="white"/><path d="M20.5 5L16.5 13.5H20L18 22L24.5 12H20.8L22.5 5H20.5Z" fill="#F59E0B"/></svg>
+        </div>
+        <span class="text-[10px] font-extrabold tracking-wider uppercase text-[#0F294A] dark:text-amber-400">ELLCA · Analytics</span>
+      </div>
+      <span id="tt-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-500/10 text-[#1D4ED8] dark:text-blue-300">DETALHE</span>
+    </div>
+    <div id="tt-title" class="text-xs font-bold text-slate-900 dark:text-white mb-2">Indicador</div>
+    <div id="tt-rows" class="space-y-1.5 text-[11px]"></div>
+    <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
+      <span id="tt-extra">Grupo Ellca Frota</span>
+      <span class="font-semibold text-[#1D4ED8] dark:text-amber-400">Clique para inspecionar ↗</span>
+    </div>
+  </div>
+
+  <!-- MODAL DRILL-DOWN: DETALHAMENTO AO CLICAR EM QUALQUER GRÁFICO -->
+  <div id="drilldown-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0f1622] rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[88vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#0F294A] to-[#1D4ED8] flex items-center justify-center overflow-hidden shrink-0">
+            <img src="logo_elca.png" alt="ELLCA" class="h-7 w-7 object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+            <svg class="w-5 h-5 hidden" viewBox="0 0 28 28" fill="none"><path d="M5 7H22L19.5 11.5H9.5V13.2H18L16.2 17H9.5V18.8H21L19 23H5V7Z" fill="white"/><path d="M20.5 5L16.5 13.5H20L18 22L24.5 12H20.8L22.5 5H20.5Z" fill="#F59E0B"/></svg>
+          </div>
+          <div>
+            <span id="dd-kicker" class="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Inspeção de Gráfico</span>
+            <h3 id="dd-title" class="text-base font-bold text-[#0F294A] dark:text-white">Detalhamento</h3>
+            <p id="dd-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Registros vinculados ao ponto selecionado</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="dd-apply-filter-btn" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 hover:bg-amber-500/25 transition cursor-pointer">
+            Filtrar painel por este item
+          </button>
+          <button onclick="closeModal('drilldown-modal')" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- Resumo Rápido do Recorte Clicado -->
+      <div id="dd-summary-cards" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4"></div>
+
+      <!-- Lista de Registros Correspondentes -->
+      <div class="overflow-y-auto sleek-scroll rounded-2xl border border-slate-200/80 dark:border-slate-800 flex-1">
+        <table class="w-full text-left border-collapse">
+          <thead id="dd-thead" class="sticky top-0 bg-slate-50 dark:bg-[#141e2e] text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-200/80 dark:border-slate-800"></thead>
+          <tbody id="dd-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONTROLE DE VELOCIDADE DO PULSO NEON NOS MINIGRÁFICOS (Em Segundos)
+    // Aumente este número para deixar a bolinha mais lenta (ex: 8.5 ou 11.0)
+    // =========================================================================
+    const SPARKLINE_PULSE_SECONDS = 8.5;
+
+    // =========================================================================
+    // 1. DADOS MODELADOS DA PLANILHA REAL "GESTÃO ELLCA - FROTA" (2023–2026)
+    // =========================================================================
+    const DEMO_MANUTENCAO = [
+      { id: 1, unidade: 'ELLCA 1', data: '2026-06-14', placa: 'RJY7H40', modelo: 'VW 11.180', tipoVeiculo: 'SKY', descricao: 'SUBSTITUIÇÃO MANGUEIRAS HIDRÁULICAS DO CESTO AÉREO', tipo: 'HIDRÁULICA', manutencao: 'CORRETIVA', quemFez: 'TERCEIRO', fornecedor: 'WALMEC HIDRÁULICA', qtd: 2, insumos: 1480.00, maoDeObra: 650.00, total: 2130.00 },
+      { id: 2, unidade: 'ELLCA 1', data: '2026-06-10', placa: 'RJK1D95', modelo: 'VW 14.190', tipoVeiculo: 'GUINDAUTO', descricao: 'REVISÃO PREVENTIVA 20.000 KM E TROCA DE FILTROS', tipo: 'TRANSMISSÃO', manutencao: 'PREVENTIVA', quemFez: 'TERCEIRO', fornecedor: 'POSFAMA', qtd: 1, insumos: 1920.00, maoDeObra: 780.00, total: 2700.00 },
+      { id: 3, unidade: 'ELLCA 1', data: '2026-05-28', placa: 'RKI8D47', modelo: 'VW 9.170', tipoVeiculo: 'MID', descricao: 'REPARO NO CHICOTE ELÉTRICO E ALTERNADOR', tipo: 'ELÉTRICA', manutencao: 'CORRETIVA', quemFez: 'TERCEIRO', fornecedor: 'OFICINA GELSON', qtd: 1, insumos: 890.00, maoDeObra: 420.00, total: 1310.00 },
+      { id: 4, unidade: 'ELLCA 1', data: '2026-05-19', placa: 'RIV4C16', modelo: 'VW 17.190', tipoVeiculo: 'GUINDAUTO', descricao: 'RECUPERAÇÃO DE LANÇA E SOLDA ESTRUTURAL', tipo: 'FUNILARIA', manutencao: 'CORRETIVA', quemFez: 'TERCEIRO', fornecedor: 'ACB SERVIÇOS', qtd: 1, insumos: 2350.00, maoDeObra: 1450.00, total: 3800.00 },
+      { id: 5, unidade: 'ELLCA 2', data: '2026-05-08', placa: 'RJL9D79', modelo: 'VW 9.180', tipoVeiculo: 'SKY', descricao: 'TROCA DE 4 PNEUS DIANTEIROS E ALINHAMENTO', tipo: 'PNEUMÁTICO', manutencao: 'PREVENTIVA', quemFez: 'TERCEIRO', fornecedor: 'MULTINORTE PNEUS', qtd: 4, insumos: 5400.00, maoDeObra: 320.00, total: 5720.00 },
+      { id: 6, unidade: 'ELLCA 2', data: '2026-04-22', placa: 'RKB3D62', modelo: 'VW 17.210', tipoVeiculo: 'SKY', descricao: 'MANUTENÇÃO CORRETIVA NA EMBREAGEM E CAIXA', tipo: 'TRANSMISSÃO', manutencao: 'CORRETIVA', quemFez: 'TERCEIRO', fornecedor: 'OFICINA GELSON', qtd: 1, insumos: 3120.00, maoDeObra: 1380.00, total: 4500.00 },
+      { id: 7, unidade: 'ELLCA 2', data: '2026-04-11', placa: 'QEF5J12', modelo: 'FIAT MOBI', tipoVeiculo: 'LEVE', descricao: 'LAVAGEM COMPLETA E HIGIENIZAÇÃO INTERNA', tipo: 'LAVAGEM', manutencao: 'PREVENTIVA', quemFez: 'OFICINA INTERNA', fornecedor: 'APOIO INTERNO ELLCA', qtd: 3, insumos: 120.00, maoDeObra: 0.00, total: 120.00 },
+      { id: 8, unidade: 'ELLCA 1', data: '2026-03-27', placa: 'RJK4A88', modelo: 'VW 8.160', tipoVeiculo: 'MID', descricao: 'VULCANIZAÇÃO E REPARO DE CÂMARA', tipo: 'BORRACHARIA', manutencao: 'CORRETIVA', quemFez: 'TERCEIRO', fornecedor: 'BORRACHARIA TAPANÃ', qtd: 2, insumos: 180.00, maoDeObra: 140.00, total: 320.00 },
+      { id: 9, unidade: 'ELLCA 1', data: '2026-03-14', placa: 'RJY7H40', modelo: 'VW 11.180', tipoVeiculo: 'SKY', descricao: 'AFERIÇÃO DE VÁLVULAS DE ALÍVIO DO IMPLEMENTO PHD', tipo: 'HIDRÁULICA', manutencao: 'PREVENTIVA', quemFez: 'TERCEIRO', fornecedor: 'WALMEC HIDRÁULICA', qtd: 1, insumos: 640.00, maoDeObra: 560.00, total: 1200.00 },
+      { id: 10, unidade: 'ELLCA 1', data: '2026-02-19', placa: 'RKI8D47', modelo: 'VW 9.170', tipoVeiculo: 'MID', descricao: 'REFORMA DE BANCOS E REVESTIMENTO DA CABINE AUXILIAR', tipo: 'CAPOTARIA', manutencao: 'CORRETIVA', quemFez: 'TERCEIRO', fornecedor: 'CAPOTARIA BELÉM', qtd: 1, insumos: 550.00, maoDeObra: 400.00, total: 950.00 },
+      { id: 11, unidade: 'ELLCA 2', data: '2026-01-25', placa: 'RIV4C16', modelo: 'VW 17.190', tipoVeiculo: 'GUINDAUTO', descricao: 'SUBSTITUIÇÃO DE BOMBA HIDRÁULICA PRINCIPAL', tipo: 'HIDRÁULICA', manutencao: 'CORRETIVA', quemFez: 'TERCEIRO', fornecedor: 'WALMEC HIDRÁULICA', qtd: 1, insumos: 4100.00, maoDeObra: 1100.00, total: 5200.00 },
+      { id: 12, unidade: 'ELLCA 2', data: '2025-12-12', placa: 'RJL9D79', modelo: 'VW 9.180', tipoVeiculo: 'SKY', descricao: 'TROCA DE BATERIAS 150AH E REVISÃO DE PARTIDA', tipo: 'ELÉTRICA', manutencao: 'CORRETIVA', quemFez: 'OFICINA INTERNA', fornecedor: 'ESTOQUE INTERNO', qtd: 2, insumos: 1580.00, maoDeObra: 0.00, total: 1580.00 },
+      { id: 13, unidade: 'ELLCA 1', data: '2025-09-18', placa: 'RJK1D95', modelo: 'VW 14.190', tipoVeiculo: 'GUINDAUTO', descricao: 'TROCA DE ÓLEO DO SISTEMA HIDRÁULICO MASAL', tipo: 'HIDRÁULICA', manutencao: 'PREVENTIVA', quemFez: 'TERCEIRO', fornecedor: 'WALMEC HIDRÁULICA', qtd: 1, insumos: 1750.00, maoDeObra: 450.00, total: 2200.00 },
+      { id: 14, unidade: 'ELLCA 1', data: '2024-11-05', placa: 'RIV4C16', modelo: 'VW 17.190', tipoVeiculo: 'GUINDAUTO', descricao: 'REVISÃO GERAL DE FREIOS E CUÍCAS DE AR', tipo: 'TRANSMISSÃO', manutencao: 'PREVENTIVA', quemFez: 'TERCEIRO', fornecedor: 'POSFAMA', qtd: 2, insumos: 1620.00, maoDeObra: 680.00, total: 2300.00 },
+      { id: 15, unidade: 'ELLCA 1', data: '2023-08-22', placa: 'QVN7H82', modelo: 'VW 9.170', tipoVeiculo: 'SKY', descricao: 'MANUTENÇÃO PREVENTIVA DE NIVELAMENTO DO CESTO', tipo: 'HIDRÁULICA', manutencao: 'PREVENTIVA', quemFez: 'TERCEIRO', fornecedor: 'WALMEC HIDRÁULICA', qtd: 1, insumos: 980.00, maoDeObra: 520.00, total: 1500.00 }
+    ];
+
+    const DEMO_COMBUSTIVEL = [
+      { id: 1, unidade: 'ELLCA 1', data: '2026-06-15', placa: 'RJY7H40', modelo: 'VW 11.180', motorista: 'CARLOS ALBERTO SILVA', combustivel: 'DIESEL S-10 COMUM', litros: 112.5, vlLitro: 6.19, kmRodados: 540, kml: 4.80, valor: 696.38, posto: 'POSTO MAGUARY', bairro: 'TAPANÃ' },
+      { id: 2, unidade: 'ELLCA 1', data: '2026-06-14', placa: 'RJK1D95', modelo: 'VW 14.190', motorista: 'MARCOS VINICIUS COSTA', combustivel: 'DIESEL S-10 COMUM', litros: 135.0, vlLitro: 6.19, kmRodados: 580, kml: 4.30, valor: 835.65, posto: 'POSTO ARTHUR BERNARDES', bairro: 'TELÉGRAFO' },
+      { id: 3, unidade: 'ELLCA 2', data: '2026-06-12', placa: 'QEF5J12', modelo: 'MOBI', motorista: 'RAFAEL SOUZA LIMA', combustivel: 'GASOLINA COMUM', litros: 38.2, vlLitro: 5.95, kmRodados: 466, kml: 12.20, valor: 227.29, posto: 'POSTO VILA SORRISO', bairro: 'ICOARACI' },
+      { id: 4, unidade: 'ELLCA 1', data: '2026-05-29', placa: 'RIV4C16', modelo: 'VW 17.230', motorista: 'ANTONIO JOSÉ PEREIRA', combustivel: 'DIESEL S-10 COMUM', litros: 158.0, vlLitro: 6.15, kmRodados: 616, kml: 3.90, valor: 971.70, posto: 'POSTO MAGUARY', bairro: 'TAPANÃ' },
+      { id: 5, unidade: 'ELLCA 1', data: '2026-05-21', placa: 'RKI8D47', modelo: 'VW 9.170', motorista: 'JOSÉ RIBAMAR SANTOS', combustivel: 'DIESEL S-10 COMUM', litros: 96.4, vlLitro: 6.15, kmRodados: 511, kml: 5.30, valor: 592.86, posto: 'POSTO VILA SORRISO', bairro: 'ICOARACI' },
+      { id: 6, unidade: 'ELLCA 1', data: '2026-05-11', placa: 'RJK4A88', modelo: 'VW 8.160', motorista: 'FERNANDO GOMES DIAS', combustivel: 'DIESEL S-10 COMUM', litros: 88.0, vlLitro: 6.12, kmRodados: 492, kml: 5.59, valor: 538.56, posto: 'POSTO BR CIDADE NOVA', bairro: 'ANANINDEUA' },
+      { id: 7, unidade: 'ELLCA 2', data: '2026-04-26', placa: 'RJL9D79', modelo: 'VW 10.160', motorista: 'PAULO HENRIQUE MORAES', combustivel: 'DIESEL S-10 COMUM', litros: 104.0, vlLitro: 6.09, kmRodados: 530, kml: 5.10, valor: 633.36, posto: 'POSTO ARTHUR BERNARDES', bairro: 'TELÉGRAFO' },
+      { id: 8, unidade: 'ELLCA 2', data: '2026-04-15', placa: 'QDA2B19', modelo: 'KOMBI', motorista: 'LUCAS EDUARDO NUNES', combustivel: 'GASOLINA COMUM', litros: 45.0, vlLitro: 5.89, kmRodados: 396, kml: 8.80, valor: 265.05, posto: 'POSTO TAPAJÓS', bairro: 'MARAMBAIA' },
+      { id: 9, unidade: 'ELLCA 1', data: '2026-03-28', placa: 'RJY7H40', modelo: 'VW 11.180', motorista: 'CARLOS ALBERTO SILVA', combustivel: 'DIESEL S-10 COMUM', litros: 118.0, vlLitro: 6.08, kmRodados: 578, kml: 4.90, valor: 717.44, posto: 'POSTO MAGUARY', bairro: 'TAPANÃ' },
+      { id: 10, unidade: 'ELLCA 2', data: '2026-02-20', placa: 'RJK1D95', modelo: 'VW 14.190', motorista: 'MARCOS VINICIUS COSTA', combustivel: 'DIESEL S-10 COMUM', litros: 140.0, vlLitro: 6.05, kmRodados: 602, kml: 4.30, valor: 847.00, posto: 'POSTO AUGUSTO MONTENEGRO', bairro: 'PARQUE VERDE' },
+      { id: 11, unidade: 'ELLCA 2', data: '2026-01-18', placa: 'QEF5J12', modelo: 'MOBI', motorista: 'RAFAEL SOUZA LIMA', combustivel: 'GASOLINA COMUM', litros: 36.5, vlLitro: 5.85, kmRodados: 452, kml: 12.38, valor: 213.53, posto: 'POSTO ARTHUR BERNARDES', bairro: 'TELÉGRAFO' },
+      { id: 12, unidade: 'ELLCA 1', data: '2025-12-16', placa: 'RIV4C16', modelo: 'VW 17.230', motorista: 'ANTONIO JOSÉ PEREIRA', combustivel: 'DIESEL S-10 COMUM', litros: 162.0, vlLitro: 6.02, kmRodados: 615, kml: 3.80, valor: 975.24, posto: 'POSTO MAGUARY', bairro: 'TAPANÃ' },
+      { id: 13, unidade: 'ELLCA 1', data: '2025-08-14', placa: 'RJY7H40', modelo: 'VW 11.180', motorista: 'CARLOS ALBERTO SILVA', combustivel: 'DIESEL S-10 COMUM', litros: 110.0, vlLitro: 5.98, kmRodados: 528, kml: 4.80, valor: 657.80, posto: 'POSTO MAGUARY', bairro: 'TAPANÃ' },
+      { id: 14, unidade: 'ELLCA 1', data: '2024-10-19', placa: 'RKI8D47', modelo: 'VW 9.170', motorista: 'JOSÉ RIBAMAR SANTOS', combustivel: 'DIESEL S-10 COMUM', litros: 94.0, vlLitro: 5.89, kmRodados: 498, kml: 5.30, valor: 553.66, posto: 'POSTO VILA SORRISO', bairro: 'ICOARACI' }
+    ];
+
+    const DEMO_ESTRUTURA = [
+      { equipe: 'ELLCA 01', unidade: 'ELLCA 1', tipoVeiculo: 'CAMINHÃO 3/4', modelo: 'VW 11.180', placa: 'RJY7H40', alugado: 'NÃO', ano: 2023, cabineAux: 'SIM', fabricante: 'PHD', modeloEquip: 'CTA 13,5m', tipoEquip: 'CESTO DUPLO', operando: 'SIM', base: 'BELÉM', tacografo: '2027-04-15', ensaioEletrico: '2026-11-20', ensaioAcustico: '2027-02-10', obs: 'LINHA VIVA' },
+      { equipe: 'ELLCA 02', unidade: 'ELLCA 1', tipoVeiculo: 'CAMINHÃO PESADO', modelo: 'VW 14.190', placa: 'RJK1D95', alugado: 'NÃO', ano: 2022, cabineAux: 'SIM', fabricante: 'MASAL', modeloEquip: '16005 EX', tipoEquip: 'GUINDAUTO 16T', operando: 'SIM', base: 'BELÉM', tacografo: '2026-12-28', ensaioEletrico: '2026-09-10', ensaioAcustico: '2027-01-18', obs: 'OBRA' },
+      { equipe: 'ELLCA 03', unidade: 'ELLCA 1', tipoVeiculo: 'CAMINHÃO 3/4', modelo: 'VW 9.170', placa: 'RKI8D47', alugado: 'NÃO', ano: 2021, cabineAux: 'SIM', fabricante: 'PHD', modeloEquip: 'SKY 13,5m', tipoEquip: 'CESTO SIMPLES', operando: 'SIM', base: 'BELÉM', tacografo: '2027-06-01', ensaioEletrico: '2027-03-14', ensaioAcustico: '2027-03-14', obs: 'LINHA DESENERGIZADA' },
+      { equipe: 'ELLCA 04', unidade: 'ELLCA 1', tipoVeiculo: 'CAMINHÃO PESADO', modelo: 'VW 17.190', placa: 'RIV4C16', alugado: 'NÃO', ano: 2020, cabineAux: 'NÃO', fabricante: 'MASAL', modeloEquip: '12005 EX', tipoEquip: 'GUINDAUTO 12T', operando: 'SIM', base: 'BELÉM', tacografo: '2026-08-19', ensaioEletrico: '2027-01-30', ensaioAcustico: '2026-10-05', obs: 'SUSTENTAÇÃO' },
+      { equipe: 'ELLCA 05', unidade: 'ELLCA 2', tipoVeiculo: 'CAMINHÃO 3/4', modelo: 'VW 9.180', placa: 'RJL9D79', alugado: 'SIM', ano: 2024, cabineAux: 'SIM', fabricante: 'PHD', modeloEquip: 'CTA 15,5m', tipoEquip: 'CESTO DUPLO', operando: 'NOVO', base: 'BELÉM', tacografo: '2028-02-10', ensaioEletrico: '2027-05-22', ensaioAcustico: '2027-05-22', obs: 'LINHA VIVA' },
+      { equipe: 'ELLCA 06', unidade: 'ELLCA 2', tipoVeiculo: 'CAMINHÃO PESADO', modelo: 'VW 17.210', placa: 'RKB3D62', alugado: 'NÃO', ano: 2024, cabineAux: 'SIM', fabricante: 'PHD', modeloEquip: 'CTA 15,5m', tipoEquip: 'CESTO DUPLO', operando: 'NOVO', base: 'BELÉM', tacografo: '2028-01-12', ensaioEletrico: '2027-04-18', ensaioAcustico: '2027-04-18', obs: 'LINHA VIVA' },
+      { equipe: 'ELLCA 07', unidade: 'ELLCA 1', tipoVeiculo: 'CAMINHÃO 3/4', modelo: 'VW 8.160', placa: 'RJK4A88', alugado: 'NÃO', ano: 2019, cabineAux: 'SIM', fabricante: 'PHD', modeloEquip: 'Mini SKY 13,5m', tipoEquip: 'CESTO SIMPLES', operando: 'SIM', base: 'BELÉM', tacografo: '2026-12-22', ensaioEletrico: '2026-12-19', ensaioAcustico: '2027-02-28', obs: 'INSTALAÇÃO' },
+      { equipe: 'ELLCA 08', unidade: 'ELLCA 2', tipoVeiculo: 'CAMINHÃO PESADO', modelo: 'VW 17.230', placa: 'RMC9F11', alugado: 'NÃO', ano: 2025, cabineAux: 'SIM', fabricante: 'MASAL', modeloEquip: '16005 EX', tipoEquip: 'GUINDAUTO 16T', operando: 'NOVO', base: 'BELÉM', tacografo: '2028-05-01', ensaioEletrico: '2027-07-10', ensaioAcustico: '2027-07-10', obs: 'OBRA' },
+      { equipe: 'ELLCA 09', unidade: 'ELLCA 2', tipoVeiculo: 'CAMINHÃO 3/4', modelo: 'VW 11.180', placa: 'RLP2E34', alugado: 'SIM', ano: 2023, cabineAux: 'SIM', fabricante: 'PHD', modeloEquip: 'CA 10,5m', tipoEquip: 'CESTO SIMPLES', operando: 'SIM', base: 'BELÉM', tacografo: '2027-08-14', ensaioEletrico: '2027-03-01', ensaioAcustico: '2027-03-01', obs: 'INSTALAÇÃO' },
+      { equipe: 'ELLCA 10', unidade: 'ELLCA 1', tipoVeiculo: 'CAMINHÃO 3/4', modelo: 'VW 9.170', placa: 'QVN7H82', alugado: 'NÃO', ano: 2018, cabineAux: 'NÃO', fabricante: 'PHD', modeloEquip: 'SKY 13,5m', tipoEquip: 'CESTO SIMPLES', operando: 'SIM', base: 'BELÉM', tacografo: '2026-11-30', ensaioEletrico: '2027-01-12', ensaioAcustico: '2026-11-30', obs: 'ADAPTAÇÃO NR12' },
+      { equipe: 'ELLCA 11', unidade: 'ELLCA 2', tipoVeiculo: 'LEVE', modelo: 'FIAT MOBI', placa: 'QEF5J12', alugado: 'NÃO', ano: 2023, cabineAux: 'NÃO', fabricante: '—', modeloEquip: 'APOIO TÉCNICO', tipoEquip: 'APOIO LEVE', operando: 'SIM', base: 'BELÉM', tacografo: 'N/A', ensaioEletrico: 'N/A', ensaioAcustico: 'N/A', obs: 'INSTALAÇÃO' },
+      { equipe: 'ELLCA 12', unidade: 'ELLCA 2', tipoVeiculo: 'CAMINHÃO PESADO', modelo: 'VW 14.190', placa: 'RMD4G90', alugado: 'NÃO', ano: 2025, cabineAux: 'SIM', fabricante: 'PHD', modeloEquip: 'CTA 13,5m', tipoEquip: 'CESTO DUPLO', operando: 'NOVO', base: 'BELÉM', tacografo: '2028-06-15', ensaioEletrico: '2027-08-20', ensaioAcustico: '2027-08-20', obs: 'LINHA VIVA' },
+      { equipe: 'ELLCA 13', unidade: 'ELLCA 1', tipoVeiculo: 'CAMINHÃO 3/4', modelo: 'VW 11.180', placa: 'RKT5C21', alugado: 'SIM', ano: 2022, cabineAux: 'SIM', fabricante: 'PHD', modeloEquip: 'CTA 13,5m', tipoEquip: 'CESTO DUPLO', operando: 'SIM', base: 'BELÉM', tacografo: '2027-03-19', ensaioEletrico: '2026-12-26', ensaioAcustico: '2027-04-02', obs: 'LINHA DESENERGIZADA' },
+      { equipe: 'ELLCA 14', unidade: 'ELLCA 2', tipoVeiculo: 'LEVE', modelo: 'VW KOMBI', placa: 'QDA2B19', alugado: 'NÃO', ano: 2017, cabineAux: 'NÃO', fabricante: '—', modeloEquip: 'TRANSPORTE EQUIPE', tipoEquip: 'APOIO LEVE', operando: 'SIM', base: 'BELÉM', tacografo: 'N/A', ensaioEletrico: 'N/A', ensaioAcustico: 'N/A', obs: 'SUSTENTAÇÃO' }
+    ];
+
+    let manutencaoData = [...DEMO_MANUTENCAO];
+    let combustivelData = [...DEMO_COMBUSTIVEL];
+    let estruturaData = [...DEMO_ESTRUTURA];
+    let autoRefreshTimer = null;
+    let activeBlade = 'manutencao';
+    let showDataLabels = true;
+    const charts = {};
+    const REFERENCE_DATE = new Date('2026-12-16T00:00:00');
+
+    function updatePillSlider() {
+      const nav = document.getElementById('blade-nav');
+      const slider = document.getElementById('pill-slider');
+      const activeBtn = nav ? nav.querySelector(`[data-blade="${activeBlade}"]`) : null;
+      if (!nav || !slider || !activeBtn) return;
+
+      slider.style.width = `${activeBtn.offsetWidth}px`;
+      slider.style.transform = `translateX(${activeBtn.offsetLeft - 4}px)`;
+
+      nav.querySelectorAll('.blade-tab').forEach(btn => {
+        if (btn.dataset.blade === activeBlade) {
+          btn.classList.add('text-white');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        } else {
+          btn.classList.remove('text-white');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300');
+        }
+      });
+    }
+
+    const customDataLabelsPlugin = {
+      id: 'customDataLabels',
+      afterDatasetsDraw(chart) {
+        if (!showDataLabels) return;
+        const chartId = chart.canvas.id;
+        if (chartId.startsWith('spark-')) return; // não desenha nos sparklines minúsculos
+
+        const { ctx } = chart;
+        const isDark = document.documentElement.classList.contains('dark');
+        ctx.save();
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        chart.data.datasets.forEach((dataset, datasetIndex) => {
+          const meta = chart.getDatasetMeta(datasetIndex);
+          if (meta.hidden) return;
+
+          meta.data.forEach((element, index) => {
+            const rawVal = dataset.data[index];
+            if (rawVal === null || rawVal === undefined || rawVal === 0) return;
+
+            let labelText = '';
+            if (chart.config.type === 'doughnut') {
+              const total = dataset.data.reduce((a, b) => a + b, 0);
+              const pct = total > 0 ? Math.round((rawVal / total) * 100) : 0;
+              if (pct < 8) return;
+              labelText = `${pct}%`;
+              ctx.fillStyle = '#ffffff';
+              const pos = element.tooltipPosition();
+              ctx.fillText(labelText, pos.x, pos.y);
+              return;
+            }
+
+            if (rawVal >= 1000) {
+              labelText = 'R$' + (rawVal / 1000).toFixed(1) + 'k';
+            } else if (Number.isInteger(rawVal)) {
+              labelText = String(rawVal);
+            } else {
+              labelText = rawVal.toFixed(0);
+            }
+
+            const pos = element.tooltipPosition();
+            const isHorizontalBar = chart.options.indexAxis === 'y';
+
+            if (isHorizontalBar) {
+              ctx.textAlign = 'left';
+              ctx.fillStyle = isDark ? '#e2e8f0' : '#0F294A';
+              ctx.fillText(labelText, pos.x + 6, pos.y);
+            } else {
+              ctx.textAlign = 'center';
+              ctx.fillStyle = dataset.borderColor === '#F59E0B' || dataset.borderColor === '#f59e0b'
+                ? (isDark ? '#fbbf24' : '#b45309')
+                : (isDark ? '#cbd5e1' : '#0F294A');
+              ctx.fillText(labelText, pos.x, pos.y - 11);
+            }
+          });
+        });
+
+        ctx.restore();
+      }
+    };
+
+    Chart.register(customDataLabelsPlugin);
+
+    const bladeMeta = {
+      manutencao: {
+        title: 'Manutenção & Serviços',
+        subtitle: 'Custos de insumos, mão de obra, volume de ordens e desempenho de fornecedores',
+        categories: ['CORRETIVA', 'PREVENTIVA', 'HIDRÁULICA', 'TRANSMISSÃO', 'ELÉTRICA', 'FUNILARIA', 'PNEUMÁTICO']
+      },
+      combustivel: {
+        title: 'Gestão de Combustível',
+        subtitle: 'Desembolso, volume abastecido em litros e eficiência média (Km/L) por veículo',
+        categories: ['DIESEL S-10 COMUM', 'GASOLINA COMUM', 'POSTO MAGUARY', 'POSTO VILA SORRISO', 'POSTO ARTHUR BERNARDES']
+      },
+      estrutura: {
+        title: 'Estrutura da Frota & Conformidade',
+        subtitle: 'Equipes ativas em Belém/PA, implementos PHD/MASAL e prazos de laudos técnicos',
+        categories: ['LINHA VIVA', 'LINHA DESENERGIZADA', 'OBRA', 'INSTALAÇÃO', 'SUSTENTAÇÃO', 'ADAPTAÇÃO NR12']
+      }
+    };
+
+    // =========================================================================
+    // 4. FILTROS GLOBAIS (ANO, MÊS, DATA ESPECÍFICA) E SPARKLINES NEON ECG
+    // =========================================================================
+    const MONTH_NAMES = {
+      '01': 'Janeiro', '02': 'Fevereiro', '03': 'Março', '04': 'Abril',
+      '05': 'Maio', '06': 'Junho', '07': 'Julho', '08': 'Agosto',
+      '09': 'Setembro', '10': 'Outubro', '11': 'Novembro', '12': 'Dezembro'
+    };
+
+    function formatBRL(val) {
+      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateBR(iso) {
+      if (!iso || iso === 'N/A') return 'N/A';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function clearDateRange() {
+      document.getElementById('filter-date-start').value = '';
+      document.getElementById('filter-date-end').value = '';
+      applyGlobalFilters();
+    }
+
+    function getFilterState() {
+      const dateStart = document.getElementById('filter-date-start').value;
+      const dateEnd = document.getElementById('filter-date-end').value;
+      const clearBtn = document.getElementById('clear-dates-btn');
+      if (dateStart || dateEnd) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      return {
+        unit: document.getElementById('company-unit').value,
+        year: document.getElementById('filter-year').value,
+        month: document.getElementById('filter-month').value,
+        dateStart,
+        dateEnd,
+        category: document.getElementById('filter-category').value,
+        search: document.getElementById('filter-search').value.trim().toLowerCase()
+      };
+    }
+
+    function updatePeriodBadge({ year, month, dateStart, dateEnd }) {
+      const pill = document.getElementById('active-period-pill');
+      if (dateStart && dateEnd) {
+        pill.textContent = `${formatDateBR(dateStart)} até ${formatDateBR(dateEnd)}`;
+      } else if (dateStart) {
+        pill.textContent = `Data: ${formatDateBR(dateStart)}`;
+      } else if (year !== 'ALL' && month !== 'ALL') {
+        pill.textContent = `${MONTH_NAMES[month]} / ${year}`;
+      } else if (year !== 'ALL') {
+        pill.textContent = `Ano ${year}`;
+      } else if (month !== 'ALL') {
+        pill.textContent = `Mês: ${MONTH_NAMES[month]}`;
+      } else {
+        pill.textContent = 'Todo o Histórico';
+      }
+    }
+
+    function matchesTemporalFilter(isoDate, { year, month, dateStart, dateEnd }) {
+      if (!isoDate || isoDate.length < 10) return true;
+      if (dateStart && dateEnd) {
+        return isoDate >= dateStart && isoDate <= dateEnd;
+      }
+      if (dateStart) {
+        return isoDate === dateStart;
+      }
+      if (dateEnd) {
+        return isoDate <= dateEnd;
+      }
+      if (year !== 'ALL' && !isoDate.startsWith(year)) return false;
+      if (month !== 'ALL' && isoDate.slice(5, 7) !== month) return false;
+      return true;
+    }
+
+    function resetFilters() {
+      document.getElementById('company-unit').value = 'ALL';
+      document.getElementById('filter-year').value = 'ALL';
+      document.getElementById('filter-month').value = 'ALL';
+      document.getElementById('filter-date-start').value = '';
+      document.getElementById('filter-date-end').value = '';
+      document.getElementById('filter-category').value = 'ALL';
+      document.getElementById('filter-search').value = '';
+      applyGlobalFilters();
+      showToast('Filtros restaurados');
+    }
+
+    function applyGlobalFilters() {
+      updatePeriodBadge(getFilterState());
+      if (activeBlade === 'manutencao') renderManutencao();
+      if (activeBlade === 'combustivel') renderCombustivel();
+      if (activeBlade === 'estrutura') renderEstrutura();
+    }
+
+    function getChartTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      return {
+        text: isDark ? '#94a3b8' : '#64748b',
+        grid: isDark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(15, 41, 74, 0.06)',
+        tooltipBg: isDark ? '#1e293b' : '#0F294A',
+      };
+    }
+
+    // Minigráfico SVG com Bolinha Neon indo e voltando continuamente (Eletrocardiograma)
+    function createNeonSparkline(containerId, dataPoints, color, durationSec = SPARKLINE_PULSE_SECONDS) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const pts = dataPoints && dataPoints.length > 1 ? dataPoints : [10, 18, 12, 24, 15, 28, 22];
+      const w = 112;
+      const h = 44;
+      const padX = 6;
+      const padY = 7;
+
+      const min = Math.min(...pts);
+      const max = Math.max(...pts);
+      const range = max - min || 1;
+
+      const coords = pts.map((val, idx) => {
+        const x = padX + (idx / (pts.length - 1)) * (w - padX * 2);
+        const y = (h - padY) - ((val - min) / range) * (h - padY * 2);
+        return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+      });
+
+      // Curva suave Catmull-Rom -> Cubic Bezier
+      let pathD = `M ${coords[0][0]} ${coords[0][1]}`;
+      for (let i = 0; i < coords.length - 1; i++) {
+        const p0 = coords[i === 0 ? i : i - 1];
+        const p1 = coords[i];
+        const p2 = coords[i + 1];
+        const p3 = coords[i + 2 < coords.length ? i + 2 : i + 1];
+
+        const cp1x = (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1);
+        const cp1y = (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1);
+        const cp2x = (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1);
+        const cp2y = (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1);
+
+        pathD += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2[0]} ${p2[1]}`;
+      }
+
+      const areaD = `${pathD} L ${coords[coords.length - 1][0]} ${h} L ${coords[0][0]} ${h} Z`;
+      const uid = `${containerId}-neon`;
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+          <defs>
+            <linearGradient id="${uid}-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${color}" stop-opacity="0.30" />
+              <stop offset="100%" stop-color="${color}" stop-opacity="0.0" />
+            </linearGradient>
+            <filter id="${uid}-glow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="2.6" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Área translúcida -->
+          <path d="${areaD}" fill="url(#${uid}-grad)" />
+
+          <!-- Linha base -->
+          <path d="${pathD}" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-opacity="0.72" />
+
+          <!-- Halo neon externo que vai e volta pela curva -->
+          <circle r="5.2" fill="${color}" opacity="0.32" filter="url(#${uid}-glow)">
+            <animateMotion
+              dur="${durationSec}s"
+              repeatCount="indefinite"
+              keyPoints="0;1;0"
+              keyTimes="0;0.5;1"
+              calcMode="spline"
+              keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"
+              path="${pathD}"
+            />
+          </circle>
+
+          <!-- Núcleo brilhante neon estilo eletrocardiograma -->
+          <circle r="2.7" fill="#ffffff" stroke="${color}" stroke-width="1.8" filter="url(#${uid}-glow)">
+            <animateMotion
+              dur="${durationSec}s"
+              repeatCount="indefinite"
+              keyPoints="0;1;0"
+              keyTimes="0;0.5;1"
+              calcMode="spline"
+              keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"
+              path="${pathD}"
+            />
+          </circle>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // TOOLTIP EXECUTIVO COM LOGO ELLCA + DRILL-DOWN INTERATIVO NOS GRÁFICOS
+    // =========================================================================
+    function renderEllcaExternalTooltip(context, metaConfig = {}) {
+      const { chart, tooltip } = context;
+      const el = document.getElementById('ellca-rich-tooltip');
+      if (!el) return;
+
+      if (tooltip.opacity === 0) {
+        el.classList.add('opacity-0', 'scale-95');
+        el.classList.remove('opacity-100', 'scale-100');
+        return;
+      }
+
+      const dataIndex = tooltip.dataPoints?.[0]?.dataIndex ?? 0;
+      const rawLabel = tooltip.title?.[0] || chart.data.labels?.[dataIndex] || '';
+
+      document.getElementById('tt-badge').textContent = metaConfig.badge || 'INDICADOR';
+      document.getElementById('tt-title').textContent = metaConfig.formatTitle ? metaConfig.formatTitle(rawLabel, dataIndex) : rawLabel;
+
+      const rowsHtml = (tooltip.dataPoints || []).map(dp => {
+        const val = dp.parsed.y !== undefined && chart.options.indexAxis !== 'y'
+          ? dp.parsed.y
+          : (dp.parsed.x !== undefined && chart.options.indexAxis === 'y' ? dp.parsed.x : dp.parsed);
+        const dsLabel = dp.dataset.label || metaConfig.valueLabel || 'Total';
+        const formatted = metaConfig.formatValue ? metaConfig.formatValue(val, dp.datasetIndex, dataIndex) : String(val);
+        const color = Array.isArray(dp.dataset.backgroundColor)
+          ? dp.dataset.backgroundColor[dataIndex]
+          : (dp.dataset.borderColor || dp.dataset.backgroundColor || '#1D4ED8');
+
+        return `
+          <div class="flex items-center justify-between gap-3">
+            <span class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${color}"></span>
+              ${dsLabel}
+            </span>
+            <span class="font-bold tabular-nums text-[#0F294A] dark:text-white">${formatted}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('tt-rows').innerHTML = rowsHtml;
+      document.getElementById('tt-extra').textContent = metaConfig.getExtra
+        ? metaConfig.getExtra(rawLabel, dataIndex)
+        : 'Grupo Ellca · Frota';
+
+      const rect = chart.canvas.getBoundingClientRect();
+      let left = rect.left + tooltip.caretX + 14;
+      let top = rect.top + tooltip.caretY - 24;
+
+      if (left + 275 > window.innerWidth) left = rect.left + tooltip.caretX - 265;
+      if (top + 170 > window.innerHeight) top = window.innerHeight - 180;
+      if (top < 12) top = 12;
+
+      el.style.left = `${left}px`;
+      el.style.top = `${top}px`;
+      el.classList.remove('opacity-0', 'scale-95');
+      el.classList.add('opacity-100', 'scale-100');
+    }
+
+    function openChartDrilldown({ kicker, title, subtitle, summary, headers, rowsHtml, filterAction }) {
+      document.getElementById('dd-kicker').textContent = kicker;
+      document.getElementById('dd-title').textContent = title;
+      document.getElementById('dd-subtitle').textContent = subtitle;
+
+      const filterBtn = document.getElementById('dd-apply-filter-btn');
+      if (filterAction) {
+        filterBtn.classList.remove('hidden');
+        filterBtn.onclick = () => {
+          filterAction();
+          closeModal('drilldown-modal');
+        };
+      } else {
+        filterBtn.classList.add('hidden');
+      }
+
+      document.getElementById('dd-summary-cards').innerHTML = summary.map(s => `
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#141e2e] border border-slate-200/70 dark:border-slate-800">
+          <span class="text-[10px] font-semibold uppercase text-slate-400 block">${s.label}</span>
+          <span class="text-sm font-bold tabular-nums text-[#0F294A] dark:text-white">${s.value}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('dd-thead').innerHTML = `<tr>${headers.map(h => `<th class="py-2.5 px-3">${h}</th>`).join('')}</tr>`;
+      document.getElementById('dd-tbody').innerHTML = rowsHtml || `<tr><td colspan="${headers.length}" class="py-6 text-center text-slate-400">Nenhum registro encontrado</td></tr>`;
+
+      const modal = document.getElementById('drilldown-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // =========================================================================
+    // 5. LÂMINA 1: MANUTENÇÃO
+    // =========================================================================
+    function renderManutencao() {
+      const state = getFilterState();
+      const { unit, category, search } = state;
+      const theme = getChartTheme();
+
+      const filtered = manutencaoData.filter(item => {
+        const matchUnit = unit === 'ALL' || item.unidade === unit;
+        const matchTime = matchesTemporalFilter(item.data, state);
+        const matchCat = category === 'ALL' || item.manutencao === category || item.tipo === category;
+        const matchSearch = !search ||
+          item.placa.toLowerCase().includes(search) ||
+          item.modelo.toLowerCase().includes(search) ||
+          item.fornecedor.toLowerCase().includes(search) ||
+          item.descricao.toLowerCase().includes(search);
+        return matchUnit && matchTime && matchCat && matchSearch;
+      });
+
+      const totalValor = filtered.reduce((s, x) => s + x.total, 0);
+      const totalInsumos = filtered.reduce((s, x) => s + x.insumos, 0);
+      const totalMO = filtered.reduce((s, x) => s + x.maoDeObra, 0);
+      const totalQtd = filtered.reduce((s, x) => s + x.qtd, 0);
+      const ticketMedio = totalQtd > 0 ? totalValor / totalQtd : 0;
+
+      const corrList = filtered.filter(x => x.manutencao === 'CORRETIVA');
+      const prevList = filtered.filter(x => x.manutencao === 'PREVENTIVA');
+      const corrPct = filtered.length ? Math.round((corrList.length / filtered.length) * 100) : 0;
+      const prevPct = filtered.length ? 100 - corrPct : 0;
+
+      document.getElementById('m-kpi-total').textContent = formatBRL(totalValor);
+      document.getElementById('m-kpi-split').textContent = `Insumos: ${formatBRL(totalInsumos)} · M.O.: ${formatBRL(totalMO)}`;
+      document.getElementById('m-kpi-qtd').textContent = `${totalQtd} serviços`;
+      document.getElementById('m-kpi-os').textContent = `${filtered.length} ordens de serviço`;
+      document.getElementById('m-kpi-ticket').textContent = formatBRL(ticketMedio);
+
+      const byPlate = {};
+      filtered.forEach(x => { byPlate[x.placa] = (byPlate[x.placa] || 0) + x.total; });
+      const topPlate = Object.entries(byPlate).sort((a, b) => b[1] - a[1])[0];
+      document.getElementById('m-kpi-top-veic').textContent = topPlate ? `Maior custo: ${topPlate[0]} (${formatBRL(topPlate[1])})` : 'Maior custo: —';
+
+      document.getElementById('m-kpi-ratio-badge').textContent = `${corrPct}% Corr.`;
+      document.getElementById('m-kpi-corr-val').textContent = `${corrList.length} corretivas`;
+      document.getElementById('m-kpi-prev-val').textContent = `${prevList.length} preventivas`;
+      document.getElementById('m-bar-corr').style.width = `${corrPct}%`;
+      document.getElementById('m-bar-prev').style.width = `${prevPct}%`;
+
+      createNeonSparkline('spark-m-1', [2200, 1800, 4500, 5720, 3800, 2700, 2130], '#3b82f6');
+      createNeonSparkline('spark-m-2', [2, 3, 1, 4, 2, 1, 3], '#f59e0b');
+      createNeonSparkline('spark-m-3', [1100, 950, 1500, 1430, 1900, 1350, 1065], '#06b6d4');
+      createNeonSparkline('spark-m-4', [60, 75, 50, 80, 65, 70, corrPct || 50], '#f43f5e');
+
+      const monthMap = {};
+      [...filtered].reverse().forEach(item => {
+        const ym = item.data.slice(0, 7);
+        if (!monthMap[ym]) monthMap[ym] = { valor: 0, qtd: 0, items: [] };
+        monthMap[ym].valor += item.total;
+        monthMap[ym].qtd += item.qtd;
+        monthMap[ym].items.push(item);
+      });
+      const mKeys = Object.keys(monthMap);
+      const mLabels = mKeys.map(ym => `${ym.slice(5)}/${ym.slice(2, 4)}`);
+
+      if (charts['chart-m-evolution']) charts['chart-m-evolution'].destroy();
+      charts['chart-m-evolution'] = new Chart(document.getElementById('chart-m-evolution'), {
+        type: 'line',
+        data: {
+          labels: mLabels,
+          datasets: [
+            {
+              label: 'Custo Total (R$)',
+              data: Object.values(monthMap).map(v => v.valor),
+              yAxisID: 'y',
+              borderColor: '#1D4ED8',
+              borderWidth: 2.5,
+              tension: 0.4,
+              pointRadius: 4.5,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#1D4ED8',
+              fill: true,
+              backgroundColor: (ctx) => {
+                const { chartArea, ctx: c } = ctx.chart;
+                if (!chartArea) return 'rgba(29, 78, 216, 0.15)';
+                const grad = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                grad.addColorStop(0, 'rgba(29, 78, 216, 0.28)');
+                grad.addColorStop(1, 'rgba(29, 78, 216, 0.0)');
+                return grad;
+              }
+            },
+            {
+              label: 'Qtd. Serviços',
+              data: Object.values(monthMap).map(v => v.qtd),
+              yAxisID: 'y1',
+              borderColor: '#F59E0B',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              tension: 0.4,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#F59E0B',
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 18 } },
+          interaction: { mode: 'index', intersect: false },
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const idx = els[0].index;
+            const ym = mKeys[idx];
+            const bucket = monthMap[ym];
+            openChartDrilldown({
+              kicker: 'Manutenção · Competência Mensal',
+              title: `Serviços Executados em ${mLabels[idx]}`,
+              subtitle: `${bucket.items.length} ordens registradas no mês`,
+              summary: [
+                { label: 'Total no Mês', value: formatBRL(bucket.valor) },
+                { label: 'Volume Serviços', value: `${bucket.qtd} un.` },
+                { label: 'Ticket Médio', value: formatBRL(bucket.qtd ? bucket.valor / bucket.qtd : 0) }
+              ],
+              headers: ['Data', 'Placa / Modelo', 'Especialidade', 'Fornecedor', 'Total'],
+              rowsHtml: bucket.items.map(r => `
+                <tr>
+                  <td class="py-2.5 px-3 tabular-nums text-slate-500">${formatDateBR(r.data)}</td>
+                  <td class="py-2.5 px-3 font-bold text-[#0F294A] dark:text-white">${r.placa} <span class="font-normal text-slate-400">(${r.modelo})</span></td>
+                  <td class="py-2.5 px-3">${r.tipo}</td>
+                  <td class="py-2.5 px-3">${r.fornecedor}</td>
+                  <td class="py-2.5 px-3 font-bold tabular-nums">${formatBRL(r.total)}</td>
+                </tr>
+              `).join(''),
+              filterAction: () => {
+                document.getElementById('filter-year').value = ym.slice(0, 4);
+                document.getElementById('filter-month').value = ym.slice(5, 7);
+                applyGlobalFilters();
+              }
+            });
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: false,
+              external: (ctx) => renderEllcaExternalTooltip(ctx, {
+                badge: 'MENSAL',
+                formatTitle: (lbl) => `Competência ${lbl}`,
+                formatValue: (v, dsIdx) => dsIdx === 0 ? formatBRL(v) : `${v} serviços`,
+                getExtra: (_, idx) => {
+                  const b = monthMap[mKeys[idx]];
+                  return b && b.qtd ? `Média: ${formatBRL(b.valor / b.qtd)} / serv.` : 'Manutenção Frota';
+                }
+              })
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: theme.text, font: { size: 11 } } },
+            y: { position: 'left', grid: { color: theme.grid }, ticks: { color: theme.text, font: { size: 11 }, callback: v => 'R$ ' + (v / 1000).toFixed(1) + 'k' } },
+            y1: { position: 'right', grid: { display: false }, ticks: { color: '#F59E0B', font: { size: 11 }, stepSize: 1 } }
+          }
+        }
+      });
+
+      const specMap = {};
+      filtered.forEach(x => { specMap[x.tipo] = (specMap[x.tipo] || 0) + x.total; });
+      const specSorted = Object.entries(specMap).sort((a, b) => b[1] - a[1]);
+
+      if (charts['chart-m-specialty']) charts['chart-m-specialty'].destroy();
+      charts['chart-m-specialty'] = new Chart(document.getElementById('chart-m-specialty'), {
+        type: 'bar',
+        data: {
+          labels: specSorted.map(s => s[0]),
+          datasets: [{
+            label: 'Investimento',
+            data: specSorted.map(s => s[1]),
+            backgroundColor: ['#0F294A', '#1D4ED8', '#F59E0B', '#0284c7', '#ea580c', '#64748b', '#94a3b8'],
+            borderRadius: 8,
+            barThickness: 18
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 44 } },
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const spec = specSorted[els[0].index][0];
+            const items = filtered.filter(x => x.tipo === spec);
+            const sum = items.reduce((s, x) => s + x.total, 0);
+            openChartDrilldown({
+              kicker: 'Manutenção · Especialidade Técnica',
+              title: `Sistema: ${spec}`,
+              subtitle: `${items.length} ordens de serviço encontradas`,
+              summary: [
+                { label: 'Gasto Total', value: formatBRL(sum) },
+                { label: 'Participação', value: `${totalValor ? Math.round((sum / totalValor) * 100) : 0}% do total` },
+                { label: 'Ordens (OS)', value: `${items.length} registros` }
+              ],
+              headers: ['Data', 'Placa', 'Descrição', 'Fornecedor', 'Valor'],
+              rowsHtml: items.map(r => `
+                <tr>
+                  <td class="py-2.5 px-3 tabular-nums text-slate-500">${formatDateBR(r.data)}</td>
+                  <td class="py-2.5 px-3 font-bold text-[#0F294A] dark:text-white">${r.placa}</td>
+                  <td class="py-2.5 px-3">${r.descricao}</td>
+                  <td class="py-2.5 px-3">${r.fornecedor}</td>
+                  <td class="py-2.5 px-3 font-bold tabular-nums">${formatBRL(r.total)}</td>
+                </tr>
+              `).join(''),
+              filterAction: () => {
+                document.getElementById('filter-category').value = spec;
+                applyGlobalFilters();
+              }
+            });
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: false,
+              external: (ctx) => renderEllcaExternalTooltip(ctx, {
+                badge: 'ESPECIALIDADE',
+                formatValue: (v) => formatBRL(v),
+                getExtra: (lbl, idx) => {
+                  const val = specSorted[idx]?.[1] || 0;
+                  const pct = totalValor ? ((val / totalValor) * 100).toFixed(1) : '0.0';
+                  return `Representa ${pct}% dos custos`;
+                }
+              })
+            }
+          },
+          scales: {
+            x: { grid: { color: theme.grid }, ticks: { color: theme.text, font: { size: 10 }, callback: v => 'R$' + (v/1000).toFixed(0) + 'k' } },
+            y: { grid: { display: false }, ticks: { color: theme.text, font: { size: 11, weight: '500' } } }
+          }
+        }
+      });
+
+      const tercVal = filtered.filter(x => x.quemFez === 'TERCEIRO').reduce((s, x) => s + x.total, 0);
+      const intVal = filtered.filter(x => x.quemFez !== 'TERCEIRO').reduce((s, x) => s + x.total, 0);
+
+      if (charts['chart-m-exec']) charts['chart-m-exec'].destroy();
+      charts['chart-m-exec'] = new Chart(document.getElementById('chart-m-exec'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Terceiro', 'Oficina Interna'],
+          datasets: [{
+            label: 'Total',
+            data: [tercVal, intVal],
+            backgroundColor: ['#0F294A', '#F59E0B'],
+            borderWidth: 0,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const isTerc = els[0].index === 0;
+            const items = filtered.filter(x => isTerc ? x.quemFez === 'TERCEIRO' : x.quemFez !== 'TERCEIRO');
+            const sum = items.reduce((s, x) => s + x.total, 0);
+            openChartDrilldown({
+              kicker: 'Manutenção · Modalidade de Execução',
+              title: isTerc ? 'Serviços Terceirizados' : 'Oficina Interna ELLCA',
+              subtitle: `${items.length} ordens de serviço neste modelo`,
+              summary: [
+                { label: 'Custo Acumulado', value: formatBRL(sum) },
+                { label: 'Participação', value: `${totalValor ? Math.round((sum / totalValor) * 100) : 0}%` },
+                { label: 'Ordens', value: `${items.length} OS` }
+              ],
+              headers: ['Data', 'Placa', 'Especialidade', 'Fornecedor', 'Valor'],
+              rowsHtml: items.map(r => `
+                <tr>
+                  <td class="py-2.5 px-3 tabular-nums text-slate-500">${formatDateBR(r.data)}</td>
+                  <td class="py-2.5 px-3 font-bold">${r.placa}</td>
+                  <td class="py-2.5 px-3">${r.tipo}</td>
+                  <td class="py-2.5 px-3">${r.fornecedor}</td>
+                  <td class="py-2.5 px-3 font-bold tabular-nums">${formatBRL(r.total)}</td>
+                </tr>
+              `).join('')
+            });
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { color: theme.text, boxWidth: 10, font: { size: 11 } } },
+            tooltip: {
+              enabled: false,
+              external: (ctx) => renderEllcaExternalTooltip(ctx, {
+                badge: 'EXECUÇÃO',
+                formatValue: (v) => formatBRL(v),
+                getExtra: (_, idx) => {
+                  const val = idx === 0 ? tercVal : intVal;
+                  const pct = totalValor ? ((val / totalValor) * 100).toFixed(1) : '0.0';
+                  return `${pct}% do orçamento filtrado`;
+                }
+              })
+            }
+          }
+        }
+      });
+
+      const supMap = {};
+      filtered.forEach(x => { supMap[x.fornecedor] = (supMap[x.fornecedor] || 0) + x.total; });
+      const topSups = Object.entries(supMap).sort((a, b) => b[1] - a[1]);
+      const maxSup = topSups[0]?.[1] || 1;
+
+      document.getElementById('m-top-suppliers').innerHTML = topSups.map(([name, val]) => `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-medium text-slate-700 dark:text-slate-300 truncate pr-2">${name}</span>
+            <span class="font-bold tabular-nums text-[#0F294A] dark:text-white">${formatBRL(val)}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full rounded-full bg-[#1D4ED8]" style="width: ${Math.round((val / maxSup) * 100)}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('table-m-body').innerHTML = filtered.map(item => `
+        <tr onclick="openServiceDetail(${item.id})" class="hover:bg-slate-50 dark:hover:bg-[#141e2e] cursor-pointer transition">
+          <td class="py-3 px-4 tabular-nums text-slate-500 dark:text-slate-400">${formatDateBR(item.data)}</td>
+          <td class="py-3 px-4">
+            <span class="font-bold text-[#0F294A] dark:text-white">${item.placa}</span>
+            <span class="text-slate-400 block text-[11px]">${item.modelo} · ${item.unidade}</span>
+          </td>
+          <td class="py-3 px-4 font-medium text-slate-700 dark:text-slate-300">${item.tipo}</td>
+          <td class="py-3 px-4">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+              item.manutencao === 'CORRETIVA'
+                ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                : 'bg-blue-500/10 text-[#1D4ED8] dark:text-blue-400'
+            }">${item.manutencao}</span>
+          </td>
+          <td class="py-3 px-4 text-slate-600 dark:text-slate-300">${item.fornecedor}</td>
+          <td class="py-3 px-4 text-center font-semibold tabular-nums">${item.qtd}</td>
+          <td class="py-3 px-4 text-right font-bold tabular-nums text-[#0F294A] dark:text-white">${formatBRL(item.total)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function switchBlade(blade) {
+      activeBlade = blade;
+      updatePillSlider();
+
+      document.getElementById('blade-heading').textContent = bladeMeta[blade].title;
+      document.getElementById('blade-subheading').textContent = bladeMeta[blade].subtitle;
+
+      const catSelect = document.getElementById('filter-category');
+      catSelect.innerHTML = `<option value="ALL">Categoria: Todas</option>` +
+        bladeMeta[blade].categories.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      ['manutencao', 'combustivel', 'estrutura'].forEach(id => {
+        const el = document.getElementById(`view-${id}`);
+        if (id === blade) {
+          el.classList.remove('hidden');
+          el.classList.remove('blade-view');
+          void el.offsetWidth;
+          el.classList.add('blade-view');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      applyGlobalFilters();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('ellca-theme', isDark ? 'dark' : 'light');
+      applyGlobalFilters();
+    }
+
+    function toggleDataLabels() {
+      showDataLabels = !showDataLabels;
+      const labelEl = document.getElementById('labels-state-text');
+      labelEl.textContent = showDataLabels ? 'ON' : 'OFF';
+      Object.values(charts).forEach(c => c.update());
+      showToast(showDataLabels ? 'Rótulos numéricos ativados' : 'Rótulos numéricos ocultados');
+    }
+
+    // =========================================================================
+    // 6. LÂMINA 2: COMBUSTÍVEL (Com Postos Equilibrados e Scroll Translúcido)
+    // =========================================================================
+    function renderCombustivel() {
+      const state = getFilterState();
+      const { unit, category, search } = state;
+      const theme = getChartTheme();
+
+      const filtered = combustivelData.filter(item => {
+        const matchUnit = unit === 'ALL' || item.unidade === unit;
+        const matchTime = matchesTemporalFilter(item.data, state);
+        const matchCat = category === 'ALL' || item.combustivel === category || item.posto === category;
+        const matchSearch = !search ||
+          item.placa.toLowerCase().includes(search) ||
+          item.modelo.toLowerCase().includes(search) ||
+          item.motorista.toLowerCase().includes(search) ||
+          item.posto.toLowerCase().includes(search);
+        return matchUnit && matchTime && matchCat && matchSearch;
+      });
+
+      const totalValor = filtered.reduce((s, x) => s + x.valor, 0);
+      const totalLitros = filtered.reduce((s, x) => s + x.litros, 0);
+      const totalKm = filtered.reduce((s, x) => s + x.kmRodados, 0);
+      const avgPreco = totalLitros > 0 ? totalValor / totalLitros : 0;
+      const avgKml = totalLitros > 0 ? totalKm / totalLitros : 0;
+      const costPerKm = totalKm > 0 ? totalValor / totalKm : 0;
+
+      const dieselItems = filtered.filter(x => x.combustivel.includes('DIESEL'));
+      const gasItems = filtered.filter(x => x.combustivel.includes('GASOLINA'));
+      const dieselVal = dieselItems.reduce((s, x) => s + x.valor, 0);
+      const gasVal = gasItems.reduce((s, x) => s + x.valor, 0);
+
+      const dieselPct = totalValor > 0 ? Math.round((dieselVal / totalValor) * 100) : 0;
+      const gasPct = totalValor > 0 ? 100 - dieselPct : 0;
+
+      document.getElementById('c-mix-label').textContent = `${dieselPct}% Diesel · ${gasPct}% Gas.`;
+      document.getElementById('c-mix-diesel').style.width = `${dieselPct}%`;
+      document.getElementById('c-mix-gas').style.width = `${gasPct}%`;
+
+      const dieselKml = dieselItems.reduce((s, x) => s + x.litros, 0) > 0
+        ? (dieselItems.reduce((s, x) => s + x.kmRodados, 0) / dieselItems.reduce((s, x) => s + x.litros, 0)).toFixed(2)
+        : '—';
+      const gasKml = gasItems.reduce((s, x) => s + x.litros, 0) > 0
+        ? (gasItems.reduce((s, x) => s + x.kmRodados, 0) / gasItems.reduce((s, x) => s + x.litros, 0)).toFixed(2)
+        : '—';
+
+      document.getElementById('c-kpi-total').textContent = formatBRL(totalValor);
+      document.getElementById('c-kpi-count').textContent = `${filtered.length} transações registradas`;
+      document.getElementById('c-kpi-liters').textContent = `${totalLitros.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} L`;
+      document.getElementById('c-kpi-avgprice').textContent = `${formatBRL(avgPreco)}/L`;
+      document.getElementById('c-kpi-kml').textContent = `${avgKml.toFixed(2).replace('.', ',')} km/L`;
+      document.getElementById('c-kpi-kml-split').textContent = `Diesel: ${dieselKml} · Gasolina: ${gasKml}`;
+      document.getElementById('c-kpi-km').textContent = `${totalKm.toLocaleString('pt-BR')} km`;
+      document.getElementById('c-kpi-costkm').textContent = `Custo médio: ${formatBRL(costPerKm)}/km`;
+
+      createNeonSparkline('spark-c-1', [717, 847, 633, 971, 592, 835, 696], '#f59e0b');
+      createNeonSparkline('spark-c-2', [118, 140, 104, 158, 96, 135, 112], '#3b82f6');
+      createNeonSparkline('spark-c-3', [4.9, 4.3, 5.1, 3.9, 5.3, 4.3, 4.8], '#10b981');
+      createNeonSparkline('spark-c-4', [578, 602, 530, 616, 511, 580, 540], '#818cf8');
+
+      const mMap = {};
+      [...filtered].reverse().forEach(x => {
+        const ym = x.data.slice(0, 7);
+        if (!mMap[ym]) mMap[ym] = { valor: 0, litros: 0, items: [] };
+        mMap[ym].valor += x.valor;
+        mMap[ym].litros += x.litros;
+        mMap[ym].items.push(x);
+      });
+      const cKeys = Object.keys(mMap);
+      const labels = cKeys.map(ym => `${ym.slice(5)}/${ym.slice(2, 4)}`);
+
+      if (charts['chart-c-evolution']) charts['chart-c-evolution'].destroy();
+      charts['chart-c-evolution'] = new Chart(document.getElementById('chart-c-evolution'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Gasto (R$)',
+              data: Object.values(mMap).map(v => v.valor),
+              yAxisID: 'y',
+              borderColor: '#F59E0B',
+              borderWidth: 2.5,
+              tension: 0.4,
+              pointRadius: 4.5,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#F59E0B',
+              fill: true,
+              backgroundColor: (ctx) => {
+                const { chartArea, ctx: c } = ctx.chart;
+                if (!chartArea) return 'rgba(245, 158, 11, 0.15)';
+                const g = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                g.addColorStop(0, 'rgba(245, 158, 11, 0.25)');
+                g.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
+                return g;
+              }
+            },
+            {
+              label: 'Volume (L)',
+              data: Object.values(mMap).map(v => v.litros),
+              yAxisID: 'y1',
+              borderColor: '#1D4ED8',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              tension: 0.4,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#1D4ED8',
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 18 } },
+          interaction: { mode: 'index', intersect: false },
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const idx = els[0].index;
+            const ym = cKeys[idx];
+            const bucket = mMap[ym];
+            openChartDrilldown({
+              kicker: 'Combustível · Competência Mensal',
+              title: `Abastecimentos em ${labels[idx]}`,
+              subtitle: `${bucket.items.length} transações registradas`,
+              summary: [
+                { label: 'Desembolso', value: formatBRL(bucket.valor) },
+                { label: 'Volume Total', value: `${bucket.litros.toFixed(1)} L` },
+                { label: 'Preço Médio', value: formatBRL(bucket.litros ? bucket.valor / bucket.litros : 0) + '/L' }
+              ],
+              headers: ['Data', 'Placa / Modelo', 'Motorista', 'Litros', 'Km/L', 'Valor'],
+              rowsHtml: bucket.items.map(r => `
+                <tr>
+                  <td class="py-2.5 px-3 tabular-nums text-slate-500">${formatDateBR(r.data)}</td>
+                  <td class="py-2.5 px-3 font-bold">${r.placa} <span class="font-normal text-slate-400">(${r.modelo})</span></td>
+                  <td class="py-2.5 px-3">${r.motorista}</td>
+                  <td class="py-2.5 px-3 tabular-nums">${r.litros.toFixed(1)} L</td>
+                  <td class="py-2.5 px-3 font-bold tabular-nums">${r.kml.toFixed(2)}</td>
+                  <td class="py-2.5 px-3 font-bold tabular-nums">${formatBRL(r.valor)}</td>
+                </tr>
+              `).join(''),
+              filterAction: () => {
+                document.getElementById('filter-year').value = ym.slice(0, 4);
+                document.getElementById('filter-month').value = ym.slice(5, 7);
+                applyGlobalFilters();
+              }
+            });
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: false,
+              external: (ctx) => renderEllcaExternalTooltip(ctx, {
+                badge: 'ABASTECIMENTO',
+                formatTitle: (lbl) => `Mês ${lbl}`,
+                formatValue: (v, dsIdx) => dsIdx === 0 ? formatBRL(v) : `${Number(v).toFixed(1)} Litros`,
+                getExtra: (_, idx) => {
+                  const b = mMap[cKeys[idx]];
+                  return b && b.litros ? `Preço médio: ${formatBRL(b.valor / b.litros)}/L` : 'Frota Belém/PA';
+                }
+              })
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: theme.text, font: { size: 11 } } },
+            y: { position: 'left', grid: { color: theme.grid }, ticks: { color: theme.text, font: { size: 11 }, callback: v => 'R$ ' + v } },
+            y1: { position: 'right', grid: { display: false }, ticks: { color: '#1D4ED8', font: { size: 11 }, callback: v => v + ' L' } }
+          }
+        }
+      });
+
+      const modMap = {};
+      filtered.forEach(x => { modMap[x.modelo] = (modMap[x.modelo] || 0) + x.valor; });
+      const modSorted = Object.entries(modMap).sort((a, b) => b[1] - a[1]);
+
+      if (charts['chart-c-models']) charts['chart-c-models'].destroy();
+      charts['chart-c-models'] = new Chart(document.getElementById('chart-c-models'), {
+        type: 'bar',
+        data: {
+          labels: modSorted.map(m => m[0]),
+          datasets: [{
+            label: 'Consumo',
+            data: modSorted.map(m => m[1]),
+            backgroundColor: '#0F294A',
+            borderRadius: 8,
+            barThickness: 18
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 44 } },
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const model = modSorted[els[0].index][0];
+            const items = filtered.filter(x => x.modelo === model);
+            const sumVal = items.reduce((s, x) => s + x.valor, 0);
+            const sumLit = items.reduce((s, x) => s + x.litros, 0);
+            openChartDrilldown({
+              kicker: 'Combustível · Linha de Veículos',
+              title: `Modelo: ${model}`,
+              subtitle: `${items.length} abastecimentos registrados`,
+              summary: [
+                { label: 'Gasto Acumulado', value: formatBRL(sumVal) },
+                { label: 'Litros Totais', value: `${sumLit.toFixed(1)} L` },
+                { label: 'Participação', value: `${totalValor ? Math.round((sumVal / totalValor) * 100) : 0}%` }
+              ],
+              headers: ['Data', 'Placa', 'Motorista', 'Posto', 'Km/L', 'Valor'],
+              rowsHtml: items.map(r => `
+                <tr>
+                  <td class="py-2.5 px-3 tabular-nums text-slate-500">${formatDateBR(r.data)}</td>
+                  <td class="py-2.5 px-3 font-bold">${r.placa}</td>
+                  <td class="py-2.5 px-3">${r.motorista}</td>
+                  <td class="py-2.5 px-3">${r.posto}</td>
+                  <td class="py-2.5 px-3 font-bold tabular-nums">${r.kml.toFixed(2)}</td>
+                  <td class="py-2.5 px-3 font-bold tabular-nums">${formatBRL(r.valor)}</td>
+                </tr>
+              `).join(''),
+              filterAction: () => {
+                document.getElementById('filter-search').value = model;
+                applyGlobalFilters();
+              }
+            });
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: false,
+              external: (ctx) => renderEllcaExternalTooltip(ctx, {
+                badge: 'MODELO',
+                formatValue: (v) => formatBRL(v),
+                getExtra: (_, idx) => {
+                  const val = modSorted[idx]?.[1] || 0;
+                  const pct = totalValor ? ((val / totalValor) * 100).toFixed(1) : '0.0';
+                  return `${pct}% do gasto com combustível`;
+                }
+              })
+            }
+          },
+          scales: {
+            x: { grid: { color: theme.grid }, ticks: { color: theme.text, font: { size: 10 }, callback: v => 'R$' + v } },
+            y: { grid: { display: false }, ticks: { color: theme.text, font: { size: 11, weight: '500' } } }
+          }
+        }
+      });
+
+      const stMap = {};
+      filtered.forEach(x => {
+        if (!stMap[x.posto]) stMap[x.posto] = { valor: 0, litros: 0, bairro: x.bairro };
+        stMap[x.posto].valor += x.valor;
+        stMap[x.posto].litros += x.litros;
+      });
+      const stSorted = Object.entries(stMap).sort((a, b) => b[1].valor - a[1].valor);
+      const maxSt = stSorted[0]?.[1].valor || 1;
+      document.getElementById('c-stations-count').textContent = `${stSorted.length} postos`;
+
+      document.getElementById('c-top-stations').innerHTML = stSorted.map(([posto, info], idx) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#141e2e] border border-slate-200/60 dark:border-slate-800">
+          <div class="flex justify-between items-start mb-1">
+            <div>
+              <span class="text-xs font-bold text-[#0F294A] dark:text-white block">${idx + 1}. ${posto}</span>
+              <span class="text-[10px] text-slate-400">${info.bairro} · ${info.litros.toFixed(1)} L</span>
+            </div>
+            <span class="text-xs font-bold tabular-nums text-[#1D4ED8] dark:text-amber-400">${formatBRL(info.valor)}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full rounded-full bg-gradient-to-r from-[#0F294A] to-[#F59E0B]" style="width: ${Math.round((info.valor / maxSt) * 100)}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('table-c-body').innerHTML = filtered.map(item => {
+        const isGas = item.combustivel.includes('GASOLINA');
+        const goodKml = isGas ? item.kml >= 10 : item.kml >= 4.5;
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-[#141e2e] transition">
+            <td class="py-3 px-4 tabular-nums text-slate-500 dark:text-slate-400">${formatDateBR(item.data)}</td>
+            <td class="py-3 px-4">
+              <span class="font-bold text-[#0F294A] dark:text-white">${item.placa}</span>
+              <span class="text-slate-400 block text-[11px]">${item.modelo} · ${item.unidade}</span>
+            </td>
+            <td class="py-3 px-4 text-slate-700 dark:text-slate-300 font-medium">${item.motorista}</td>
+            <td class="py-3 px-4">
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isGas ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400' : 'bg-amber-500/15 text-amber-700 dark:text-amber-400'}">${item.combustivel.replace(' COMUM', '')}</span>
+            </td>
+            <td class="py-3 px-4 text-right tabular-nums text-slate-700 dark:text-slate-300">${item.litros.toFixed(1)} L</td>
+            <td class="py-3 px-4 text-center">
+              <span class="text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-full ${goodKml ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'}">
+                ${item.kml.toFixed(2)} km/L
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right font-bold tabular-nums text-[#0F294A] dark:text-white">${formatBRL(item.valor)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. LÂMINA 3: ESTRUTURA
+    // =========================================================================
+    function checkExpirationStatus(dateStr) {
+      if (!dateStr || dateStr === 'N/A') return { status: 'na', label: 'N/A' };
+      const target = new Date(dateStr + 'T00:00:00');
+      const diffDays = Math.ceil((target - REFERENCE_DATE) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) return { status: 'expired', label: `Vencido (${formatDateBR(dateStr)})` };
+      if (diffDays <= 45) return { status: 'warning', label: `Vence em ${diffDays}d` };
+      return { status: 'ok', label: formatDateBR(dateStr) };
+    }
+
+    function renderEstrutura() {
+      const { unit, year, category, search } = getFilterState();
+      const theme = getChartTheme();
+
+      const filtered = estruturaData.filter(item => {
+        const matchUnit = unit === 'ALL' || item.unidade === unit;
+        const matchYear = year === 'ALL' || String(item.ano) === year;
+        const matchCat = category === 'ALL' || item.obs === category;
+        const matchSearch = !search ||
+          item.equipe.toLowerCase().includes(search) ||
+          item.placa.toLowerCase().includes(search) ||
+          item.modelo.toLowerCase().includes(search) ||
+          item.tipoEquip.toLowerCase().includes(search) ||
+          item.obs.toLowerCase().includes(search);
+        return matchUnit && matchYear && matchCat && matchSearch;
+      });
+
+      const totalVeic = filtered.length;
+      const novos = filtered.filter(x => x.operando === 'NOVO').length;
+      const proprios = filtered.filter(x => x.alugado === 'NÃO').length;
+      const alugados = filtered.filter(x => x.alugado === 'SIM').length;
+
+      const comEquip = filtered.filter(x => x.fabricante !== '—').length;
+      const cestoDuplo = filtered.filter(x => x.tipoEquip === 'CESTO DUPLO').length;
+      const guindautos = filtered.filter(x => x.tipoEquip.includes('GUINDAUTO')).length;
+
+      const avgAge = totalVeic > 0 ? filtered.reduce((s, x) => s + (2026 - x.ano), 0) / totalVeic : 0;
+      const renovados = filtered.filter(x => x.ano >= 2024).length;
+
+      let alertCount = 0;
+      let tacOk = 0, eleOk = 0, acuOk = 0;
+      let tacTot = 0, eleTot = 0, acuTot = 0;
+
+      filtered.forEach(v => {
+        const t = checkExpirationStatus(v.tacografo);
+        const e = checkExpirationStatus(v.ensaioEletrico);
+        const a = checkExpirationStatus(v.ensaioAcustico);
+
+        if (t.status !== 'na') { tacTot++; if (t.status === 'ok') tacOk++; else alertCount++; }
+        if (e.status !== 'na') { eleTot++; if (e.status === 'ok') eleOk++; else alertCount++; }
+        if (a.status !== 'na') { acuTot++; if (a.status === 'ok') acuOk++; else alertCount++; }
+      });
+
+      document.getElementById('e-kpi-total').textContent = `${totalVeic} veículos`;
+      document.getElementById('e-kpi-new-badge').textContent = `${novos} Novos`;
+      document.getElementById('e-kpi-ownership').textContent = `Próprios: ${proprios} · Alugados: ${alugados}`;
+      document.getElementById('e-kpi-equip').textContent = `${comEquip} implementos`;
+      document.getElementById('e-kpi-equip-split').textContent = `Cesto Duplo: ${cestoDuplo} · Guindauto: ${guindautos}`;
+      document.getElementById('e-kpi-age').textContent = `${avgAge.toFixed(1).replace('.', ',')} anos`;
+      document.getElementById('e-kpi-modern').textContent = `${renovados} veículos 2024/2025`;
+      document.getElementById('e-kpi-alerts').textContent = `${alertCount} pendências`;
+      document.getElementById('e-kpi-alert-badge').textContent = alertCount > 0 ? `${alertCount} Alertas` : '100% Em dia';
+
+      createNeonSparkline('spark-e-1', [10, 11, 11, 12, 13, 14, totalVeic || 14], '#3b82f6');
+      createNeonSparkline('spark-e-2', [8, 9, 10, 10, 11, 12, comEquip || 12], '#06b6d4');
+      createNeonSparkline('spark-e-3', [5.2, 4.9, 4.6, 4.3, 4.1, 3.9, Number(avgAge.toFixed(1)) || 3.8], '#f59e0b');
+      createNeonSparkline('spark-e-4', [4, 3, 5, 2, 3, 1, alertCount], '#f43f5e');
+
+      const obsMap = {};
+      filtered.forEach(x => { obsMap[x.obs] = (obsMap[x.obs] || 0) + 1; });
+      const obsSorted = Object.entries(obsMap).sort((a, b) => b[1] - a[1]);
+
+      if (charts['chart-e-operations']) charts['chart-e-operations'].destroy();
+      charts['chart-e-operations'] = new Chart(document.getElementById('chart-e-operations'), {
+        type: 'bar',
+        data: {
+          labels: obsSorted.map(o => o[0]),
+          datasets: [{
+            label: 'Equipes',
+            data: obsSorted.map(o => o[1]),
+            backgroundColor: ['#0F294A', '#1D4ED8', '#F59E0B', '#0284c7', '#ea580c', '#64748b'],
+            borderRadius: 8,
+            barThickness: 20
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 28 } },
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const op = obsSorted[els[0].index][0];
+            const items = filtered.filter(x => x.obs === op);
+            openChartDrilldown({
+              kicker: 'Estrutura · Frente Operacional',
+              title: `Operação: ${op}`,
+              subtitle: `${items.length} equipe(s) alocada(s) em campo`,
+              summary: [
+                { label: 'Equipes Ativas', value: `${items.length} veículos` },
+                { label: 'Participação Frota', value: `${totalVeic ? Math.round((items.length / totalVeic) * 100) : 0}%` },
+                { label: 'Base', value: 'Belém / PA' }
+              ],
+              headers: ['Equipe', 'Unidade', 'Placa / Modelo', 'Implemento', 'Status'],
+              rowsHtml: items.map(r => `
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-[#0F294A] dark:text-amber-400">${r.equipe}</td>
+                  <td class="py-2.5 px-3">${r.unidade}</td>
+                  <td class="py-2.5 px-3 font-bold">${r.placa} <span class="font-normal text-slate-400">(${r.modelo})</span></td>
+                  <td class="py-2.5 px-3">${r.tipoEquip} · ${r.fabricante}</td>
+                  <td class="py-2.5 px-3">${r.operando}</td>
+                </tr>
+              `).join(''),
+              filterAction: () => {
+                document.getElementById('filter-category').value = op;
+                applyGlobalFilters();
+              }
+            });
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: false,
+              external: (ctx) => renderEllcaExternalTooltip(ctx, {
+                badge: 'OPERAÇÃO',
+                formatValue: (v) => `${v} equipe(s)`,
+                getExtra: (_, idx) => {
+                  const cnt = obsSorted[idx]?.[1] || 0;
+                  const pct = totalVeic ? ((cnt / totalVeic) * 100).toFixed(1) : '0.0';
+                  return `${pct}% da frota operacional`;
+                }
+              })
+            }
+          },
+          scales: {
+            x: { grid: { color: theme.grid }, ticks: { color: theme.text, stepSize: 1 } },
+            y: { grid: { display: false }, ticks: { color: theme.text, font: { size: 11, weight: '500' } } }
+          }
+        }
+      });
+
+      const eqMap = {};
+      filtered.forEach(x => { eqMap[x.tipoEquip] = (eqMap[x.tipoEquip] || 0) + 1; });
+      const eqKeys = Object.keys(eqMap);
+
+      if (charts['chart-e-equipment']) charts['chart-e-equipment'].destroy();
+      charts['chart-e-equipment'] = new Chart(document.getElementById('chart-e-equipment'), {
+        type: 'doughnut',
+        data: {
+          labels: eqKeys,
+          datasets: [{
+            label: 'Unidades',
+            data: Object.values(eqMap),
+            backgroundColor: ['#0F294A', '#1D4ED8', '#F59E0B', '#0284c7', '#94a3b8'],
+            borderWidth: 0,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const eqType = eqKeys[els[0].index];
+            const items = filtered.filter(x => x.tipoEquip === eqType);
+            openChartDrilldown({
+              kicker: 'Estrutura · Implementos e Carrocerias',
+              title: `Implemento: ${eqType}`,
+              subtitle: `${items.length} veículo(s) equipado(s)`,
+              summary: [
+                { label: 'Quantidade', value: `${items.length} un.` },
+                { label: 'Participação', value: `${totalVeic ? Math.round((items.length / totalVeic) * 100) : 0}%` },
+                { label: 'Fabricantes', value: [...new Set(items.map(i => i.fabricante))].join(', ') }
+              ],
+              headers: ['Equipe', 'Placa / Modelo', 'Fabricante / Modelo Equip.', 'Ano', 'Operação'],
+              rowsHtml: items.map(r => `
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-[#0F294A] dark:text-amber-400">${r.equipe}</td>
+                  <td class="py-2.5 px-3 font-bold">${r.placa} <span class="font-normal text-slate-400">(${r.modelo})</span></td>
+                  <td class="py-2.5 px-3">${r.fabricante} ${r.modeloEquip}</td>
+                  <td class="py-2.5 px-3 tabular-nums">${r.ano}</td>
+                  <td class="py-2.5 px-3">${r.obs}</td>
+                </tr>
+              `).join(''),
+              filterAction: () => {
+                document.getElementById('filter-search').value = eqType;
+                applyGlobalFilters();
+              }
+            });
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { color: theme.text, boxWidth: 10, font: { size: 11 } } },
+            tooltip: {
+              enabled: false,
+              external: (ctx) => renderEllcaExternalTooltip(ctx, {
+                badge: 'IMPLEMENTO',
+                formatValue: (v) => `${v} veículo(s)`,
+                getExtra: (_, idx) => {
+                  const cnt = eqMap[eqKeys[idx]] || 0;
+                  const pct = totalVeic ? ((cnt / totalVeic) * 100).toFixed(1) : '0.0';
+                  return `${pct}% dos equipamentos ativos`;
+                }
+              })
+            }
+          }
+        }
+      });
+
+      const complianceItems = [
+        { label: 'Tacógrafo (INMETRO)', ok: tacOk, total: tacTot },
+        { label: 'Ensaio Elétrico (Cesto)', ok: eleOk, total: eleTot },
+        { label: 'Ensaio Acústico', ok: acuOk, total: acuTot }
+      ];
+
+      document.getElementById('e-compliance-bars').innerHTML = complianceItems.map(c => {
+        const pct = c.total > 0 ? Math.round((c.ok / c.total) * 100) : 100;
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-medium text-slate-700 dark:text-slate-300">${c.label}</span>
+              <span class="font-bold tabular-nums text-[#0F294A] dark:text-white">${c.ok}/${c.total} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full ${pct >= 85 ? 'bg-[#1D4ED8]' : 'bg-amber-500'} transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const renderExpBadge = (dateStr) => {
+        const info = checkExpirationStatus(dateStr);
+        if (info.status === 'na') return `<span class="text-slate-400">N/A</span>`;
+        if (info.status === 'expired') return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400">${info.label}</span>`;
+        if (info.status === 'warning') return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400">${info.label}</span>`;
+        return `<span class="text-slate-600 dark:text-slate-300 tabular-nums">${info.label}</span>`;
+      };
+
+      document.getElementById('table-e-body').innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-[#141e2e] transition">
+          <td class="py-3 px-4 font-bold text-[#0F294A] dark:text-amber-400">${item.equipe}</td>
+          <td class="py-3 px-4">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${item.unidade === 'ELLCA 2' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400' : 'bg-blue-500/10 text-[#1D4ED8] dark:text-blue-400'}">${item.unidade}</span>
+          </td>
+          <td class="py-3 px-4">
+            <span class="font-bold text-slate-900 dark:text-white">${item.placa}</span>
+            <span class="text-slate-400 block text-[11px]">${item.modelo} · ${item.tipoVeiculo}</span>
+          </td>
+          <td class="py-3 px-4">
+            <span class="font-medium tabular-nums text-slate-800 dark:text-slate-200">${item.ano}</span>
+            <span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${item.alugado === 'SIM' ? 'Alugado' : 'Próprio'}</span>
+          </td>
+          <td class="py-3 px-4">
+            <span class="font-medium text-slate-800 dark:text-slate-200">${item.tipoEquip}</span>
+            <span class="text-slate-400 block text-[11px]">${item.fabricante} ${item.modeloEquip}</span>
+          </td>
+          <td class="py-3 px-4">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+              item.obs === 'ADAPTAÇÃO NR12'
+                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                : item.operando === 'NOVO'
+                  ? 'bg-blue-500/15 text-[#1D4ED8] dark:text-blue-400'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+            }">${item.obs}</span>
+          </td>
+          <td class="py-3 px-4">${renderExpBadge(item.tacografo)}</td>
+          <td class="py-3 px-4">${renderExpBadge(item.ensaioEletrico)}</td>
+          <td class="py-3 px-4">${renderExpBadge(item.ensaioAcustico)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. MODAIS, IMPORTAÇÃO DE CSV E EXPORTAÇÃO
+    // =========================================================================
+    function openServiceDetail(id) {
+      const item = manutencaoData.find(x => x.id === id);
+      if (!item) return;
+
+      const badge = document.getElementById('det-badge');
+      badge.textContent = `${item.manutencao} · ${item.unidade}`;
+      badge.className = `inline-block text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full mb-1.5 ${
+        item.manutencao === 'CORRETIVA' ? 'bg-rose-500/10 text-rose-600' : 'bg-blue-500/10 text-[#1D4ED8]'
+      }`;
+
+      document.getElementById('det-title').textContent = `${item.tipo} — ${item.modelo}`;
+      document.getElementById('det-sub').textContent = `Placa ${item.placa} · ${formatDateBR(item.data)} · Qtd: ${item.qtd}`;
+      document.getElementById('det-desc').textContent = item.descricao;
+      document.getElementById('det-insumos').textContent = formatBRL(item.insumos);
+      document.getElementById('det-mo').textContent = formatBRL(item.maoDeObra);
+      document.getElementById('det-total').textContent = formatBRL(item.total);
+      document.getElementById('det-exec').textContent = `Execução: ${item.quemFez}`;
+      document.getElementById('det-supplier').textContent = item.fornecedor;
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openDataModal() {
+      const savedUrl = localStorage.getItem('ellca-sheets-url') || '';
+      const savedInterval = localStorage.getItem('ellca-sheets-interval') || '60000';
+      document.getElementById('apps-script-url-input').value = savedUrl;
+      document.getElementById('auto-refresh-select').value = savedInterval;
+      switchModalTab('live');
+      const modal = document.getElementById('data-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function switchModalTab(tab) {
+      ['live', 'script', 'csv'].forEach(t => {
+        const btn = document.getElementById(`mtab-${t}`);
+        const panel = document.getElementById(`mpanel-${t}`);
+        if (t === tab) {
+          btn.classList.add('bg-[#0F294A]', 'text-white', 'font-semibold');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'font-medium');
+          panel.classList.remove('hidden');
+        } else {
+          btn.classList.remove('bg-[#0F294A]', 'text-white', 'font-semibold');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300', 'font-medium');
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function copyAppsScriptCode() {
+      const codeText = document.getElementById('apps-script-code-box').textContent;
+      const temp = document.createElement('textarea');
+      temp.value = codeText;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Código Google Apps Script copiado!');
+    }
+
+    function parseNumberBR(val) {
+      if (typeof val === 'number') return val;
+      if (!val) return 0;
+      const cleaned = String(val).replace(/[R$\s.]/g, '').replace(',', '.');
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function normalizeDateISO(val) {
+      if (!val) return '';
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      if (/^\d{2}\/\d{2}\/\d{4}/.test(s)) {
+        const [d, m, y] = s.slice(0, 10).split('/');
+        return `${y}-${m}-${d}`;
+      }
+      return s;
+    }
+
+    function updateSyncStatusUI(mode, timeLabel = '') {
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      const timeEl = document.getElementById('sync-last-time');
+
+      if (mode === 'live') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 neon-dot-pulse';
+        text.textContent = 'Ao Vivo · Google Sheets';
+        text.className = 'text-emerald-600 dark:text-emerald-400 font-bold';
+        timeEl.textContent = timeLabel ? `(${timeLabel})` : '';
+      } else if (mode === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-ping';
+        text.textContent = 'Sincronizando...';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        text.textContent = 'Dados Demo';
+        text.className = '';
+        timeEl.textContent = '';
+      }
+    }
+
+    async function fetchLiveGoogleSheet(url, silent = false) {
+      if (!url) return;
+      const icon = document.getElementById('sync-icon');
+      icon.classList.add('animate-spin');
+      updateSyncStatusUI('syncing');
+
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Falha HTTP ' + res.status);
+        const data = await res.json();
+
+        if (Array.isArray(data.manutencao) && data.manutencao.length > 0) {
+          manutencaoData = data.manutencao.map((r, i) => ({
+            id: i + 1,
+            unidade: String(r['UNIDADE'] || r['EMPRESA'] || 'ELLCA 1').toUpperCase(),
+            data: normalizeDateISO(r['DATA DO SERVIÇO'] || r['DATA']),
+            placa: String(r['PLACA'] || '—').toUpperCase(),
+            modelo: String(r['MODELO'] || '—').toUpperCase(),
+            tipoVeiculo: String(r['TIPO DE VEÍCULO'] || r['TIPO VEICULO'] || '—').toUpperCase(),
+            descricao: String(r['DESCRIÇÃO'] || r['DESCRICAO'] || '—'),
+            tipo: String(r['TIPO'] || 'GERAL').toUpperCase(),
+            manutencao: String(r['MANUTENÇÃO'] || r['MANUTENCAO'] || 'CORRETIVA').toUpperCase(),
+            quemFez: String(r['QUEM FEZ'] || 'TERCEIRO').toUpperCase(),
+            fornecedor: String(r['FORNECEDOR'] || '—').toUpperCase(),
+            qtd: Number(r['QTD']) || 1,
+            insumos: parseNumberBR(r['INSUMOS (R$)'] || r['INSUMOS']),
+            maoDeObra: parseNumberBR(r['MÃO DE OBRA (R$)'] || r['MAO DE OBRA']),
+            total: parseNumberBR(r['TOTAL (R$)'] || r['TOTAL'])
+          }));
+        }
+
+        if (Array.isArray(data.combustivel) && data.combustivel.length > 0) {
+          combustivelData = data.combustivel.map((r, i) => ({
+            id: i + 1,
+            unidade: String(r['UNIDADE'] || r['EMPRESA'] || 'ELLCA 1').toUpperCase(),
+            data: normalizeDateISO(r['DATA TRANSACAO'] || r['DATA']),
+            placa: String(r['PLACA'] || '—').toUpperCase(),
+            modelo: String(r['MODELO VEICULO'] || r['MODELO'] || '—').toUpperCase(),
+            motorista: String(r['MOTORISTA'] || '—').toUpperCase(),
+            combustivel: String(r['COMBUSTIVEL'] || 'DIESEL S-10 COMUM').toUpperCase(),
+            litros: parseNumberBR(r['LITROS']),
+            vlLitro: parseNumberBR(r['VL/LITRO']),
+            kmRodados: parseNumberBR(r['KM RODADOS']),
+            kml: parseNumberBR(r['KM/L']),
+            valor: parseNumberBR(r['VALOR EMISSAO'] || r['VALOR']),
+            posto: String(r['NOME REDUZIDO'] || r['POSTO'] || '—').toUpperCase(),
+            bairro: String(r['BAIRRO'] || 'BELÉM').toUpperCase()
+          }));
+        }
+
+        if (Array.isArray(data.estrutura) && data.estrutura.length > 0) {
+          estruturaData = data.estrutura.map(r => ({
+            equipe: String(r['EQUIPE'] || '—').toUpperCase(),
+            unidade: String(r['UNIDADE'] || r['EMPRESA'] || 'ELLCA 1').toUpperCase(),
+            tipoVeiculo: String(r['TIPO DE VEÍCULO'] || '—').toUpperCase(),
+            modelo: String(r['MODELO'] || '—').toUpperCase(),
+            placa: String(r['PLACA'] || '—').toUpperCase(),
+            alugado: String(r['ALUGADO'] || 'NÃO').toUpperCase(),
+            ano: Number(r['ANO']) || 2022,
+            cabineAux: String(r['CABINE AUXILIAR'] || 'NÃO').toUpperCase(),
+            fabricante: String(r['FABRICANTE'] || '—').toUpperCase(),
+            modeloEquip: String(r['MODELO DO EQUIPAMENTO'] || '—'),
+            tipoEquip: String(r['TIPO EQUIPAMENTO'] || '—').toUpperCase(),
+            operando: String(r['OPERANDO'] || 'SIM').toUpperCase(),
+            base: String(r['BASE'] || 'BELÉM').toUpperCase(),
+            tacografo: normalizeDateISO(r['TACÓGRAFO']) || 'N/A',
+            ensaioEletrico: normalizeDateISO(r['ENSAIO ELETRICO']) || 'N/A',
+            ensaioAcustico: normalizeDateISO(r['ENSAIO ACUSTICO']) || 'N/A',
+            obs: String(r['OBSERVAÇÕES'] || r['OBSERVACOES'] || 'OPERAÇÃO').toUpperCase()
+          }));
+        }
+
+        const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateSyncStatusUI('live', nowStr);
+        applyGlobalFilters();
+        if (!silent) showToast('Planilha Google sincronizada em tempo real!');
+      } catch (err) {
+        console.error(err);
+        updateSyncStatusUI('demo');
+        if (!silent) showToast('Erro ao ler URL do Apps Script. Verifique a implantação.');
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    function setupAutoRefresh(url, intervalMs) {
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      const ms = Number(intervalMs);
+      if (url && ms > 0) {
+        autoRefreshTimer = setInterval(() => fetchLiveGoogleSheet(url, true), ms);
+      }
+    }
+
+    function saveAndSyncSheet() {
+      const url = document.getElementById('apps-script-url-input').value.trim();
+      const interval = document.getElementById('auto-refresh-select').value;
+      if (!url) {
+        showToast('Cole a URL do Web App do Google Apps Script');
+        return;
+      }
+      localStorage.setItem('ellca-sheets-url', url);
+      localStorage.setItem('ellca-sheets-interval', interval);
+      closeModal('data-modal');
+      fetchLiveGoogleSheet(url, false);
+      setupAutoRefresh(url, interval);
+    }
+
+    function disconnectLiveSheet() {
+      localStorage.removeItem('ellca-sheets-url');
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      manutencaoData = [...DEMO_MANUTENCAO];
+      combustivelData = [...DEMO_COMBUSTIVEL];
+      estruturaData = [...DEMO_ESTRUTURA];
+      updateSyncStatusUI('demo');
+      applyGlobalFilters();
+      closeModal('data-modal');
+      showToast('Modo demonstração restaurado');
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleCSVUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+        showToast(`CSV "${file.name}" lido (${lines.length - 1} registros)`);
+        closeModal('data-modal');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function exportCurrentCSV(blade) {
+      let rows = [];
+      let filename = `ellca_frota_${blade}.csv`;
+
+      if (blade === 'manutencao') {
+        rows = [['Unidade', 'Data', 'Placa', 'Modelo', 'Especialidade', 'Tipo', 'Fornecedor', 'Qtd', 'Insumos', 'MaoDeObra', 'Total'],
+          ...manutencaoData.map(x => [x.unidade, x.data, x.placa, x.modelo, x.tipo, x.manutencao, `"${x.fornecedor}"`, x.qtd, x.insumos, x.maoDeObra, x.total])];
+      } else if (blade === 'combustivel') {
+        rows = [['Unidade', 'Data', 'Placa', 'Modelo', 'Motorista', 'Combustivel', 'Litros', 'KmRodados', 'KmL', 'Valor', 'Posto'],
+          ...combustivelData.map(x => [x.unidade, x.data, x.placa, x.modelo, `"${x.motorista}"`, x.combustivel, x.litros, x.kmRodados, x.kml, x.valor, `"${x.posto}"`])];
+      } else {
+        rows = [['Equipe', 'Unidade', 'Placa', 'Modelo', 'Ano', 'Alugado', 'Equipamento', 'Fabricante', 'Operacao', 'Tacografo', 'EnsaioEletrico', 'EnsaioAcustico'],
+          ...estruturaData.map(x => [x.equipe, x.unidade, x.placa, x.modelo, x.ano, x.alugado, x.tipoEquip, x.fabricante, x.obs, x.tacografo, x.ensaioEletrico, x.ensaioAcustico])];
+      }
+
+      const csv = 'data:text/csv;charset=utf-8,' + rows.map(r => r.join(',')).join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csv));
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`Arquivo ${filename} exportado!`);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 3000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('ellca-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+      lucide.createIcons();
+      switchBlade('manutencao');
+
+      // Reconecta automaticamente ao Google Sheets se já houver URL salva
+      const savedUrl = localStorage.getItem('ellca-sheets-url');
+      const savedInterval = localStorage.getItem('ellca-sheets-interval') || '60000';
+      if (savedUrl) {
+        fetchLiveGoogleSheet(savedUrl, true);
+        setupAutoRefresh(savedUrl, savedInterval);
+      }
+
+      window.addEventListener('resize', updatePillSlider);
+    });
+  </script>
+</body>
+</html>
