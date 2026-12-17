@@ -653,16 +653,24 @@
         <div class="lg:col-span-8 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-              <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Curva de Gasto Mensal (R$) e Volume (Litros)</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Acompanhamento de desembolso e consumo da frota</p>
+              <h2 id="c-evol-title" class="text-sm font-bold text-[#0F294A] dark:text-white">Curva de Gasto Mensal (R$) e Volume (Litros)</h2>
+              <p id="c-evol-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Acompanhamento dia a dia (DD/MM) em reais e volume em litros</p>
             </div>
-            <div class="flex items-center gap-4 text-xs">
-              <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Valor Emissão (R$)
-              </span>
-              <span class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium">
-                <span class="w-3 border-t-2 border-dashed border-[#1D4ED8]"></span> Litros (L)
-              </span>
+            <div class="flex flex-wrap items-center gap-3">
+              <!-- Seletor de Granularidade: Dia | Mês | Ano -->
+              <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-[#141e2e] border border-slate-200/80 dark:border-slate-700/80">
+                <button id="btn-c-gran-day" onclick="setCombustivelGranularity('day')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer">Dia</button>
+                <button id="btn-c-gran-month" onclick="setCombustivelGranularity('month')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Mês</button>
+                <button id="btn-c-gran-year" onclick="setCombustivelGranularity('year')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Ano</button>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Valor (R$)
+                </span>
+                <span class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium">
+                  <span class="w-3 border-t-2 border-dashed border-[#1D4ED8]"></span> Litros (L)
+                </span>
+              </div>
             </div>
           </div>
           <div class="h-72 w-full relative">
@@ -671,12 +679,20 @@
         </div>
 
         <div class="lg:col-span-4 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
-          <div>
-            <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Consumo por Modelo de Veículo</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Gasto acumulado por linha operacional</p>
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 id="c-mod-title" class="text-sm font-bold text-[#0F294A] dark:text-white">Consumo por Modelo de Veículo</h2>
+              <p id="c-mod-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Gasto acumulado por linha operacional</p>
+            </div>
+            <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-[#141e2e] border border-slate-200/80 dark:border-slate-700/80 shrink-0">
+              <button id="btn-c-mod-val" onclick="setCombustivelModelMetric('valor')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer">Valor (R$)</button>
+              <button id="btn-c-mod-litros" onclick="setCombustivelModelMetric('litros')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Litros (L)</button>
+            </div>
           </div>
-          <div class="h-72 w-full relative">
-            <canvas id="chart-c-models"></canvas>
+          <div class="h-72 w-full overflow-y-auto sleek-scroll pr-1.5">
+            <div id="chart-c-models-wrapper" class="relative w-full" style="height: 288px;">
+              <canvas id="chart-c-models"></canvas>
+            </div>
           </div>
         </div>
       </div>
@@ -857,8 +873,16 @@
       <!-- Gráficos de Estrutura & Conformidade -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-5 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
-          <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Distribuição por Frente Operacional</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Equipes alocadas por tipo de operação em campo</p>
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 id="e-ops-title" class="text-sm font-bold text-[#0F294A] dark:text-white">Distribuição por Frente Operacional</h2>
+              <p id="e-ops-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Equipes alocadas por tipo de operação em campo</p>
+            </div>
+            <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-[#141e2e] border border-slate-200/80 dark:border-slate-700/80 shrink-0">
+              <button id="btn-e-ops-qtd" onclick="setEstruturaOpsMetric('qtd')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer">Qtd. Equipes</button>
+              <button id="btn-e-ops-pct" onclick="setEstruturaOpsMetric('pct')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Participação (%)</button>
+            </div>
+          </div>
           <div class="h-64 w-full overflow-y-auto sleek-scroll pr-1.5">
             <div id="chart-e-operations-wrapper" class="relative w-full" style="height: 256px;">
               <canvas id="chart-e-operations"></canvas>
@@ -866,11 +890,21 @@
           </div>
         </div>
 
-        <div class="lg:col-span-4 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
-          <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Implementos &amp; Carrocerias</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Cestos aéreos, guindautos e apoio</p>
-          <div class="h-64 w-full relative">
-            <canvas id="chart-e-equipment"></canvas>
+        <div class="lg:col-span-4 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 id="e-eq-title" class="text-sm font-bold text-[#0F294A] dark:text-white">Implementos &amp; Carrocerias</h2>
+              <p id="e-eq-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Cestos aéreos, guindautos e apoio</p>
+            </div>
+            <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-[#141e2e] border border-slate-200/80 dark:border-slate-700/80 shrink-0">
+              <button id="btn-e-eq-donut" onclick="setEstruturaEquipView('donut')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer">Rosca</button>
+              <button id="btn-e-eq-bar" onclick="setEstruturaEquipView('bar')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">Barras</button>
+            </div>
+          </div>
+          <div id="chart-e-equipment-scroll" class="h-64 w-full overflow-y-auto sleek-scroll pr-1.5 flex items-center justify-center">
+            <div id="chart-e-equipment-wrapper" class="relative w-full h-full">
+              <canvas id="chart-e-equipment"></canvas>
+            </div>
           </div>
         </div>
 
@@ -1092,6 +1126,10 @@
     let showDataLabels = true;
     let specialtyMetric = 'valor'; // 'valor' ou 'qtd'
     let evolutionGranularity = 'day'; // 'day', 'month' ou 'year'
+    let combustivelGranularity = 'day'; // 'day', 'month' ou 'year'
+    let combustivelModelMetric = 'valor'; // 'valor' ou 'litros'
+    let estruturaOpsMetric = 'qtd'; // 'qtd' ou 'pct'
+    let estruturaEquipView = 'donut'; // 'donut' ou 'bar'
     const charts = {};
     const REFERENCE_DATE = new Date('2026-12-16T00:00:00');
 
@@ -1122,25 +1160,40 @@
       renderManutencao();
     }
 
-    function setSpecialtyMetric(metric) {
-      specialtyMetric = metric;
-      const btnVal = document.getElementById('btn-spec-val');
-      const btnQtd = document.getElementById('btn-spec-qtd');
-      const titleEl = document.getElementById('m-spec-title');
-      const subEl = document.getElementById('m-spec-subtitle');
+    function setEstruturaOpsMetric(metric) {
+      estruturaOpsMetric = metric;
+      const btnQtd = document.getElementById('btn-e-ops-qtd');
+      const btnPct = document.getElementById('btn-e-ops-pct');
+      const subEl = document.getElementById('e-ops-subtitle');
 
-      if (metric === 'valor') {
-        btnVal.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer';
-        btnQtd.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer';
-        titleEl.textContent = 'Gasto por Especialidade';
-        subEl.textContent = 'Distribuição financeira por sistema técnico';
-      } else {
+      if (metric === 'qtd') {
         btnQtd.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer';
-        btnVal.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer';
-        titleEl.textContent = 'Serviços por Especialidade';
-        subEl.textContent = 'Quantidade de serviços por sistema técnico';
+        btnPct.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer';
+        subEl.textContent = 'Equipes alocadas por tipo de operação em campo';
+      } else {
+        btnPct.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer';
+        btnQtd.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer';
+        subEl.textContent = 'Participação percentual (%) por frente operacional';
       }
-      renderManutencao();
+      renderEstrutura();
+    }
+
+    function setEstruturaEquipView(view) {
+      estruturaEquipView = view;
+      const btnDonut = document.getElementById('btn-e-eq-donut');
+      const btnBar = document.getElementById('btn-e-eq-bar');
+      const scrollBox = document.getElementById('chart-e-equipment-scroll');
+
+      if (view === 'donut') {
+        btnDonut.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer';
+        btnBar.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer';
+        if (scrollBox) scrollBox.classList.add('items-center', 'justify-center');
+      } else {
+        btnBar.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0F294A] dark:bg-[#1D4ED8] text-white transition cursor-pointer';
+        btnDonut.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer';
+        if (scrollBox) scrollBox.classList.remove('items-center', 'justify-center');
+      }
+      renderEstrutura();
     }
 
     function updatePillSlider() {
@@ -1203,8 +1256,12 @@
               // Valores por extenso sem abreviação nos gráficos horizontais
               if (chartId === 'chart-m-specialty' && specialtyMetric === 'qtd') {
                 labelText = `${rawVal} serv.`;
+              } else if (chartId === 'chart-c-models' && combustivelModelMetric === 'litros') {
+                labelText = `${Number(rawVal).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} L`;
               } else if (chartId === 'chart-e-operations') {
-                labelText = `${rawVal} eq.`;
+                labelText = estruturaOpsMetric === 'pct' ? `${Number(rawVal).toFixed(1)}%` : `${rawVal} eq.`;
+              } else if (chartId === 'chart-e-equipment') {
+                labelText = `${rawVal} un.`;
               } else {
                 labelText = formatBRL(rawVal);
               }
@@ -2134,16 +2191,33 @@
       createNeonSparkline('spark-c-3', [4.9, 4.3, 5.1, 3.9, 5.3, 4.3, 4.8], '#10b981');
       createNeonSparkline('spark-c-4', [578, 602, 530, 616, 511, 580, 540], '#818cf8');
 
+      // Agrupamento dinâmico conforme a escolha: Dia, Mês ou Ano
       const mMap = {};
-      [...filtered].reverse().forEach(x => {
-        const ym = x.data.slice(0, 7);
-        if (!mMap[ym]) mMap[ym] = { valor: 0, litros: 0, items: [] };
-        mMap[ym].valor += x.valor;
-        mMap[ym].litros += x.litros;
-        mMap[ym].items.push(x);
-      });
+      [...filtered]
+        .filter(x => x.data && x.data.length >= 4)
+        .sort((a, b) => a.data.localeCompare(b.data))
+        .forEach(x => {
+          let key = '';
+          if (combustivelGranularity === 'day') {
+            if (x.data.length < 10) return;
+            key = x.data.slice(0, 10);
+          } else if (combustivelGranularity === 'month') {
+            if (x.data.length < 7) return;
+            key = x.data.slice(0, 7);
+          } else {
+            key = x.data.slice(0, 4);
+          }
+          if (!mMap[key]) mMap[key] = { valor: 0, litros: 0, items: [] };
+          mMap[key].valor += x.valor;
+          mMap[key].litros += x.litros;
+          mMap[key].items.push(x);
+        });
       const cKeys = Object.keys(mMap);
-      const labels = cKeys.map(ym => `${ym.slice(5)}/${ym.slice(2, 4)}`);
+      const labels = cKeys.map(k => {
+        if (combustivelGranularity === 'day') return `${k.slice(8, 10)}/${k.slice(5, 7)}`;
+        if (combustivelGranularity === 'month') return `${k.slice(5, 7)}/${k.slice(2, 4)}`;
+        return k;
+      });
 
       if (charts['chart-c-evolution']) charts['chart-c-evolution'].destroy();
       charts['chart-c-evolution'] = new Chart(document.getElementById('chart-c-evolution'), {
@@ -2153,7 +2227,7 @@
           datasets: [
             {
               label: 'Gasto (R$)',
-              data: Object.values(mMap).map(v => v.valor),
+              data: cKeys.map(k => mMap[k].valor),
               yAxisID: 'y',
               borderColor: '#F59E0B',
               borderWidth: 2.5,
@@ -2173,7 +2247,7 @@
             },
             {
               label: 'Volume (L)',
-              data: Object.values(mMap).map(v => v.litros),
+              data: cKeys.map(k => mMap[k].litros),
               yAxisID: 'y1',
               borderColor: '#1D4ED8',
               borderWidth: 2,
@@ -2195,11 +2269,17 @@
           onClick: (_, els) => {
             if (!els.length) return;
             const idx = els[0].index;
-            const ym = cKeys[idx];
-            const bucket = mMap[ym];
+            const key = cKeys[idx];
+            const bucket = mMap[key];
+            const periodTitle = combustivelGranularity === 'day'
+              ? `Dia ${formatDateBR(key)}`
+              : combustivelGranularity === 'month'
+                ? `Mês ${labels[idx]}`
+                : `Ano ${key}`;
+
             openChartDrilldown({
-              kicker: 'Combustível · Competência Mensal',
-              title: `Abastecimentos em ${labels[idx]}`,
+              kicker: `Combustível · Visão por ${combustivelGranularity === 'day' ? 'Dia' : combustivelGranularity === 'month' ? 'Mês' : 'Ano'}`,
+              title: `Abastecimentos — ${periodTitle}`,
               subtitle: `${bucket.items.length} transações registradas`,
               summary: [
                 { label: 'Desembolso', value: formatBRL(bucket.valor) },
@@ -2218,8 +2298,15 @@
                 </tr>
               `).join(''),
               filterAction: () => {
-                document.getElementById('filter-year').value = ym.slice(0, 4);
-                document.getElementById('filter-month').value = ym.slice(5, 7);
+                if (combustivelGranularity === 'day') {
+                  document.getElementById('filter-date-start').value = key;
+                  document.getElementById('filter-date-end').value = key;
+                } else if (combustivelGranularity === 'month') {
+                  document.getElementById('filter-year').value = key.slice(0, 4);
+                  document.getElementById('filter-month').value = key.slice(5, 7);
+                } else {
+                  document.getElementById('filter-year').value = key;
+                }
                 applyGlobalFilters();
               }
             });
@@ -2229,8 +2316,14 @@
             tooltip: {
               enabled: false,
               external: (ctx) => renderEllcaExternalTooltip(ctx, {
-                badge: 'ABASTECIMENTO',
-                formatTitle: (lbl) => `Mês ${lbl}`,
+                badge: combustivelGranularity === 'day' ? 'DIÁRIO' : combustivelGranularity === 'month' ? 'MENSAL' : 'ANUAL',
+                formatTitle: (_, idx) => {
+                  const k = cKeys[idx];
+                  if (!k) return 'Período';
+                  if (combustivelGranularity === 'day') return `Dia ${formatDateBR(k)}`;
+                  if (combustivelGranularity === 'month') return `Mês ${labels[idx]}`;
+                  return `Ano ${k}`;
+                },
                 formatValue: (v, dsIdx) => dsIdx === 0 ? formatBRL(v) : `${Number(v).toFixed(1)} Litros`,
                 getExtra: (_, idx) => {
                   const b = mMap[cKeys[idx]];
@@ -2248,8 +2341,19 @@
       });
 
       const modMap = {};
-      filtered.forEach(x => { modMap[x.modelo] = (modMap[x.modelo] || 0) + x.valor; });
-      const modSorted = Object.entries(modMap).sort((a, b) => b[1] - a[1]);
+      filtered.forEach(x => {
+        if (!modMap[x.modelo]) modMap[x.modelo] = { valor: 0, litros: 0 };
+        modMap[x.modelo].valor += x.valor;
+        modMap[x.modelo].litros += x.litros;
+      });
+      const modSorted = Object.entries(modMap).sort((a, b) => b[1][combustivelModelMetric] - a[1][combustivelModelMetric]);
+
+      // Altura dinâmica para garantir espaçamento confortável entre barras com scroll vertical
+      const modWrapper = document.getElementById('chart-c-models-wrapper');
+      if (modWrapper) {
+        const dynamicHeight = Math.max(288, modSorted.length * 38);
+        modWrapper.style.height = `${dynamicHeight}px`;
+      }
 
       if (charts['chart-c-models']) charts['chart-c-models'].destroy();
       charts['chart-c-models'] = new Chart(document.getElementById('chart-c-models'), {
@@ -2257,11 +2361,13 @@
         data: {
           labels: modSorted.map(m => m[0]),
           datasets: [{
-            label: 'Consumo',
-            data: modSorted.map(m => m[1]),
-            backgroundColor: '#0F294A',
+            label: combustivelModelMetric === 'valor' ? 'Consumo (R$)' : 'Volume (Litros)',
+            data: modSorted.map(m => m[1][combustivelModelMetric]),
+            backgroundColor: ['#0F294A', '#1D4ED8', '#F59E0B', '#0284c7', '#ea580c', '#64748b', '#94a3b8'],
             borderRadius: 8,
-            barThickness: 18
+            barThickness: 20,
+            categoryPercentage: 0.8,
+            barPercentage: 0.85
           }]
         },
         options: {
@@ -2308,17 +2414,27 @@
               enabled: false,
               external: (ctx) => renderEllcaExternalTooltip(ctx, {
                 badge: 'MODELO',
-                formatValue: (v) => formatBRL(v),
+                formatValue: (v) => combustivelModelMetric === 'valor'
+                  ? formatBRL(v)
+                  : `${Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} Litros`,
                 getExtra: (_, idx) => {
-                  const val = modSorted[idx]?.[1] || 0;
-                  const pct = totalValor ? ((val / totalValor) * 100).toFixed(1) : '0.0';
-                  return `${pct}% do gasto com combustível`;
+                  const item = modSorted[idx]?.[1] || { valor: 0, litros: 0 };
+                  return combustivelModelMetric === 'valor'
+                    ? `Volume abastecido: ${item.litros.toFixed(1)} L`
+                    : `Gasto acumulado: ${formatBRL(item.valor)}`;
                 }
               })
             }
           },
           scales: {
-            x: { grid: { color: theme.grid }, ticks: { color: theme.text, font: { size: 10 }, callback: v => 'R$' + v } },
+            x: {
+              grid: { color: theme.grid },
+              ticks: {
+                color: theme.text,
+                font: { size: 10 },
+                callback: v => combustivelModelMetric === 'valor' ? 'R$ ' + v : v + ' L'
+              }
+            },
             y: { grid: { display: false }, ticks: { color: theme.text, font: { size: 11, weight: '500' } } }
           }
         }
@@ -2496,9 +2612,15 @@
       // Altura dinâmica com scroll vertical para as barras não ficarem coladas
       const opsWrapper = document.getElementById('chart-e-operations-wrapper');
       if (opsWrapper) {
-        const dynamicHeight = Math.max(256, obsSorted.length * 36);
+        const dynamicHeight = Math.max(256, obsSorted.length * 40);
         opsWrapper.style.height = `${dynamicHeight}px`;
       }
+
+      const opsSeries = obsSorted.map(o =>
+        estruturaOpsMetric === 'pct'
+          ? (totalVeic > 0 ? Number(((o[1] / totalVeic) * 100).toFixed(1)) : 0)
+          : o[1]
+      );
 
       if (charts['chart-e-operations']) charts['chart-e-operations'].destroy();
       charts['chart-e-operations'] = new Chart(document.getElementById('chart-e-operations'), {
@@ -2506,12 +2628,12 @@
         data: {
           labels: obsSorted.map(o => o[0]),
           datasets: [{
-            label: 'Equipes',
-            data: obsSorted.map(o => o[1]),
+            label: estruturaOpsMetric === 'pct' ? 'Participação (%)' : 'Equipes',
+            data: opsSeries,
             backgroundColor: ['#0F294A', '#1D4ED8', '#F59E0B', '#0284c7', '#ea580c', '#64748b'],
             borderRadius: 8,
             barThickness: 18,
-            categoryPercentage: 0.8,
+            categoryPercentage: 0.78,
             barPercentage: 0.85
           }]
         },
@@ -2519,7 +2641,7 @@
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { right: 54 } },
+          layout: { padding: { right: 62 } },
           onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
           onClick: (_, els) => {
             if (!els.length) return;
@@ -2556,17 +2678,26 @@
               enabled: false,
               external: (ctx) => renderEllcaExternalTooltip(ctx, {
                 badge: 'OPERAÇÃO',
-                formatValue: (v) => `${v} equipe(s)`,
+                formatValue: (v) => estruturaOpsMetric === 'pct' ? `${Number(v).toFixed(1)}% da frota` : `${v} equipe(s)`,
                 getExtra: (_, idx) => {
                   const cnt = obsSorted[idx]?.[1] || 0;
                   const pct = totalVeic ? ((cnt / totalVeic) * 100).toFixed(1) : '0.0';
-                  return `${pct}% da frota operacional`;
+                  return estruturaOpsMetric === 'pct'
+                    ? `${cnt} equipe(s) alocada(s)`
+                    : `${pct}% da frota operacional`;
                 }
               })
             }
           },
           scales: {
-            x: { grid: { color: theme.grid }, ticks: { color: theme.text, stepSize: 1 } },
+            x: {
+              grid: { color: theme.grid },
+              ticks: {
+                color: theme.text,
+                stepSize: estruturaOpsMetric === 'pct' ? undefined : 1,
+                callback: v => estruturaOpsMetric === 'pct' ? `${v}%` : v
+              }
+            },
             y: { grid: { display: false }, ticks: { color: theme.text, font: { size: 11, weight: '500' } } }
           }
         }
@@ -2574,25 +2705,49 @@
 
       const eqMap = {};
       filtered.forEach(x => { eqMap[x.tipoEquip] = (eqMap[x.tipoEquip] || 0) + 1; });
-      const eqKeys = Object.keys(eqMap);
+      const eqSorted = Object.entries(eqMap).sort((a, b) => b[1] - a[1]);
+      const eqKeys = eqSorted.map(e => e[0]);
+      const eqVals = eqSorted.map(e => e[1]);
+
+      const eqWrapper = document.getElementById('chart-e-equipment-wrapper');
+      if (eqWrapper) {
+        if (estruturaEquipView === 'bar') {
+          eqWrapper.classList.remove('h-full');
+          eqWrapper.style.height = `${Math.max(256, eqSorted.length * 40)}px`;
+        } else {
+          eqWrapper.classList.add('h-full');
+          eqWrapper.style.height = '100%';
+        }
+      }
 
       if (charts['chart-e-equipment']) charts['chart-e-equipment'].destroy();
       charts['chart-e-equipment'] = new Chart(document.getElementById('chart-e-equipment'), {
-        type: 'doughnut',
+        type: estruturaEquipView === 'bar' ? 'bar' : 'doughnut',
         data: {
           labels: eqKeys,
           datasets: [{
             label: 'Unidades',
-            data: Object.values(eqMap),
+            data: eqVals,
             backgroundColor: ['#0F294A', '#1D4ED8', '#F59E0B', '#0284c7', '#94a3b8'],
             borderWidth: 0,
-            hoverOffset: 6
+            hoverOffset: 6,
+            ...(estruturaEquipView === 'bar' ? {
+              borderRadius: 8,
+              barThickness: 18,
+              categoryPercentage: 0.78,
+              barPercentage: 0.85
+            } : {})
           }]
         },
         options: {
+          ...(estruturaEquipView === 'bar' ? {
+            indexAxis: 'y',
+            layout: { padding: { right: 56 } }
+          } : {
+            cutout: '62%'
+          }),
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '62%',
           onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
           onClick: (_, els) => {
             if (!els.length) return;
@@ -2624,20 +2779,30 @@
             });
           },
           plugins: {
-            legend: { position: 'bottom', labels: { color: theme.text, boxWidth: 10, font: { size: 11 } } },
+            legend: {
+              display: estruturaEquipView !== 'bar',
+              position: 'bottom',
+              labels: { color: theme.text, boxWidth: 10, font: { size: 11 } }
+            },
             tooltip: {
               enabled: false,
               external: (ctx) => renderEllcaExternalTooltip(ctx, {
                 badge: 'IMPLEMENTO',
                 formatValue: (v) => `${v} veículo(s)`,
                 getExtra: (_, idx) => {
-                  const cnt = eqMap[eqKeys[idx]] || 0;
+                  const cnt = eqVals[idx] || 0;
                   const pct = totalVeic ? ((cnt / totalVeic) * 100).toFixed(1) : '0.0';
                   return `${pct}% dos equipamentos ativos`;
                 }
               })
             }
-          }
+          },
+          ...(estruturaEquipView === 'bar' ? {
+            scales: {
+              x: { grid: { color: theme.grid }, ticks: { color: theme.text, stepSize: 1 } },
+              y: { grid: { display: false }, ticks: { color: theme.text, font: { size: 11, weight: '500' } } }
+            }
+          } : {})
         }
       });
 
