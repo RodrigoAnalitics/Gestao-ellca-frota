@@ -208,13 +208,13 @@
 
       <!-- Identidade Visual ELLCA Locações e Serviços -->
       <div class="flex items-center gap-3.5">
-        <!-- Logo Oficial logo_ellca.png com fallback automático para emblema vetorial -->
-        <div id="brand-logo-container" class="h-10 min-w-[2.5rem] max-w-[140px] rounded-2xl bg-gradient-to-br from-[#0F294A] via-[#163B6B] to-[#1D4ED8] dark:bg-none dark:bg-transparent dark:shadow-none text-white flex items-center justify-center shadow-md shadow-blue-950/20 relative overflow-hidden px-1.5">
+        <!-- Logo Oficial logo_ellca.png lisa, sem relevo e sem sombra -->
+        <div id="brand-logo-container" class="h-10 min-w-[2.5rem] max-w-[140px] flex items-center justify-center relative overflow-hidden">
           <img
             src="logo_ellca.png"
             alt="ELLCA Locações"
             class="h-8 w-auto object-contain"
-            onload="document.getElementById('brand-logo-container').classList.remove('bg-gradient-to-br','from-[#0F294A]','via-[#163B6B]','to-[#1D4ED8]','px-1.5'); this.nextElementSibling.classList.add('hidden');"
+            onload="this.nextElementSibling.classList.add('hidden');"
             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
           />
           <svg class="w-6 h-6 hidden" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -858,9 +858,11 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-5 saas-card bg-white dark:bg-[#0f1622] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
           <h2 class="text-sm font-bold text-[#0F294A] dark:text-white">Distribuição por Frente Operacional</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Equipes alocadas por tipo de operação em campo</p>
-          <div class="h-64 w-full relative">
-            <canvas id="chart-e-operations"></canvas>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Equipes alocadas por tipo de operação em campo</p>
+          <div class="h-64 w-full overflow-y-auto sleek-scroll pr-1.5">
+            <div id="chart-e-operations-wrapper" class="relative w-full" style="height: 256px;">
+              <canvas id="chart-e-operations"></canvas>
+            </div>
           </div>
         </div>
 
@@ -2386,19 +2388,18 @@
     }
 
     function renderEstrutura() {
-      const { year, category, search } = getFilterState();
+      const { search } = getFilterState();
       const theme = getChartTheme();
 
+      // Estrutura exibe toda a frota cadastrada (não sofre corte por filtro de Ano/Mês/Data)
       const filtered = estruturaData.filter(item => {
-        const matchYear = year === 'ALL' || String(item.ano) === year;
-        const matchCat = category === 'ALL' || item.obs === category;
         const matchSearch = !search ||
           item.equipe.toLowerCase().includes(search) ||
           item.placa.toLowerCase().includes(search) ||
           item.modelo.toLowerCase().includes(search) ||
           item.tipoEquip.toLowerCase().includes(search) ||
           item.obs.toLowerCase().includes(search);
-        return matchYear && matchCat && matchSearch;
+        return matchSearch;
       });
 
       const totalVeic = filtered.length;
@@ -2492,6 +2493,13 @@
       filtered.forEach(x => { obsMap[x.obs] = (obsMap[x.obs] || 0) + 1; });
       const obsSorted = Object.entries(obsMap).sort((a, b) => b[1] - a[1]);
 
+      // Altura dinâmica com scroll vertical para as barras não ficarem coladas
+      const opsWrapper = document.getElementById('chart-e-operations-wrapper');
+      if (opsWrapper) {
+        const dynamicHeight = Math.max(256, obsSorted.length * 36);
+        opsWrapper.style.height = `${dynamicHeight}px`;
+      }
+
       if (charts['chart-e-operations']) charts['chart-e-operations'].destroy();
       charts['chart-e-operations'] = new Chart(document.getElementById('chart-e-operations'), {
         type: 'bar',
@@ -2502,14 +2510,16 @@
             data: obsSorted.map(o => o[1]),
             backgroundColor: ['#0F294A', '#1D4ED8', '#F59E0B', '#0284c7', '#ea580c', '#64748b'],
             borderRadius: 8,
-            barThickness: 20
+            barThickness: 18,
+            categoryPercentage: 0.8,
+            barPercentage: 0.85
           }]
         },
         options: {
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { right: 28 } },
+          layout: { padding: { right: 54 } },
           onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
           onClick: (_, els) => {
             if (!els.length) return;
