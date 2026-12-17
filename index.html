@@ -176,6 +176,27 @@
     .neon-dot-pulse {
       animation: pulseGlow 1.8s ease-in-out infinite;
     }
+
+    /* Correção de contraste nativo dos dropdowns (<select> e <input type="date">) no tema claro/escuro */
+    html.light select,
+    html.light input[type="date"] {
+      color-scheme: light;
+    }
+
+    html.dark select,
+    html.dark input[type="date"] {
+      color-scheme: dark;
+    }
+
+    html.dark select option {
+      background-color: #141e2e;
+      color: #f1f5f9;
+    }
+
+    html.light select option {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
   </style>
 </head>
 
@@ -188,7 +209,7 @@
       <!-- Identidade Visual ELLCA Locações e Serviços -->
       <div class="flex items-center gap-3.5">
         <!-- Logo Oficial logo_ellca.png com fallback automático para emblema vetorial -->
-        <div id="brand-logo-container" class="h-10 min-w-[2.5rem] max-w-[140px] rounded-2xl bg-gradient-to-br from-[#0F294A] via-[#163B6B] to-[#1D4ED8] text-white flex items-center justify-center shadow-md shadow-blue-950/20 relative overflow-hidden px-1.5">
+        <div id="brand-logo-container" class="h-10 min-w-[2.5rem] max-w-[140px] rounded-2xl bg-gradient-to-br from-[#0F294A] via-[#163B6B] to-[#1D4ED8] dark:bg-none dark:bg-transparent dark:shadow-none text-white flex items-center justify-center shadow-md shadow-blue-950/20 relative overflow-hidden px-1.5">
           <img
             src="logo_ellca.png"
             alt="ELLCA Locações"
